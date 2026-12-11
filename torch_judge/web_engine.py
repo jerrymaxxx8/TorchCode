@@ -17,8 +17,12 @@ def execute_code(task_id: str, user_code: str) -> Dict[str, Any]:
         return {
             "success": False,
             "error": f"Unknown task '{task_id}'.",
+            "traceback": "",
+            "stdout": "",
+            "stderr": "",
             "passed": 0,
             "total": 0,
+            "total_time_ms": 0.0,
             "tests": []
         }
 
@@ -53,6 +57,7 @@ def execute_code(task_id: str, user_code: str) -> Dict[str, Any]:
                 "stderr": stderr_capture.getvalue(),
                 "passed": 0,
                 "total": total,
+                "total_time_ms": 0.0,
                 "tests": []
             }
 
@@ -60,10 +65,12 @@ def execute_code(task_id: str, user_code: str) -> Dict[str, Any]:
         return {
             "success": False,
             "error": f"Function or class '{fn_name}' not found. Did you define it?",
+            "traceback": "",
             "stdout": stdout_capture.getvalue(),
             "stderr": stderr_capture.getvalue(),
             "passed": 0,
             "total": total,
+            "total_time_ms": 0.0,
             "tests": []
         }
 
@@ -137,4 +144,43 @@ def execute_code(task_id: str, user_code: str) -> Dict[str, Any]:
         "tests": test_results,
         "stdout": stdout_capture.getvalue(),
         "stderr": stderr_capture.getvalue()
+    }
+
+
+def execute_debug(user_code: str, debug_code: str) -> Dict[str, Any]:
+    """Execute user code followed by the task's debug snippet and capture output."""
+    namespace: Dict[str, Any] = {}
+    stdout_capture = io.StringIO()
+    stderr_capture = io.StringIO()
+
+    t0 = time.perf_counter()
+    with redirect_stdout(stdout_capture), redirect_stderr(stderr_capture):
+        try:
+            exec(compile(user_code, "<user_code>", "exec"), namespace)
+            if debug_code.strip():
+                exec(compile(debug_code, "<debug_code>", "exec"), namespace)
+        except Exception as e:
+            elapsed = (time.perf_counter() - t0) * 1000
+            tb_lines = traceback.format_exception(type(e), e, e.__traceback__)
+            clean_tb = [
+                line for line in tb_lines
+                if "torch_judge/web_engine.py" not in line and "exec(compile(" not in line
+            ]
+            return {
+                "success": False,
+                "error": f"{type(e).__name__}: {e}",
+                "traceback": "".join(clean_tb).strip(),
+                "stdout": stdout_capture.getvalue(),
+                "stderr": stderr_capture.getvalue(),
+                "time_ms": elapsed,
+            }
+
+    elapsed = (time.perf_counter() - t0) * 1000
+    return {
+        "success": True,
+        "error": None,
+        "traceback": None,
+        "stdout": stdout_capture.getvalue(),
+        "stderr": stderr_capture.getvalue(),
+        "time_ms": elapsed,
     }

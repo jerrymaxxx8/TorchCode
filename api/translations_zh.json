@@ -1,0 +1,258 @@
+{
+  "categories": {
+    "🧱 Fundamentals": "🧱 基础算子与归一化",
+    "🧠 Attention Mechanisms": "🧠 Attention 机制",
+    "🏗️ Architecture & Adaptation": "🏗️ 架构与微调",
+    "⚙️ Training & Optimization": "⚙️ 训练与优化",
+    "🎯 Inference & Decoding": "🎯 推理与解码",
+    "🔬 Advanced": "🔬 进阶与后训练"
+  },
+  "tasks": {
+    "relu": {
+      "title": "实现 ReLU",
+      "hint": "ReLU(x) = max(0, x)。思路：将张量与 0 做逐元素比较（element-wise）。",
+      "description": "# 🟢 Easy: 实现 ReLU\n\n从零实现 **ReLU**（Rectified Linear Unit）激活函数。\n\n$$\\text{ReLU}(x) = \\max(0, x)$$\n\n### 函数签名\n```python\ndef relu(x: torch.Tensor) -> torch.Tensor:\n    ...\n```\n\n### 要求\n- **禁止**使用 `torch.relu`、`F.relu`、`torch.clamp` 或任何内置激活函数\n- 必须支持 `autograd`（确保梯度能正常反向传播）\n\n### 示例\n```\nInput:  tensor([-2., -1., 0., 1., 2.])\nOutput: tensor([ 0.,  0., 0., 1., 2.])\n```",
+      "solution_notes": "# 🟢 参考答案：ReLU\n\nReLU 激活函数参考实现。\n\n$$\\text{ReLU}(x) = \\max(0, x)$$"
+    },
+    "softmax": {
+      "title": "实现 Softmax",
+      "hint": "softmax(x)_i = exp(x_i) / sum(exp(x_j))。为保证数值稳定性，取 exp 前先减去该维度的最大值 max(x)。",
+      "description": "# 🟢 Easy: 实现 Softmax\n\n从零实现 **Softmax** 函数。\n\n$$\\text{softmax}(x_i) = \\frac{e^{x_i}}{\\sum_j e^{x_j}}$$\n\n### 函数签名\n```python\ndef my_softmax(x: torch.Tensor, dim: int = -1) -> torch.Tensor:\n    ...\n```\n\n### 要求\n- **禁止**使用 `torch.softmax`、`F.softmax` 或 `torch.nn.Softmax`\n- 必须保证**数值稳定性**（提示：在 `exp` 之前先减去 `max`）\n\n### 示例\n```\nInput:  tensor([1., 2., 3.])\nOutput: tensor([0.0900, 0.2447, 0.6652])  # 概率之和为 1.0\n```",
+      "solution_notes": "# 🟢 参考答案：Softmax\n\n数值稳定版 Softmax 参考实现。\n\n$$\\text{softmax}(x_i) = \\frac{e^{x_i - \\max(x)}}{\\sum_j e^{x_j - \\max(x)}}$$"
+    },
+    "cross_entropy": {
+      "title": "Cross-Entropy Loss（交叉熵损失）",
+      "hint": "log_probs = logits - logsumexp(logits, dim=-1, keepdim=True)，Loss = -log_probs[arange(B), targets].mean()。先减 max 防止数值溢出（logsumexp 内部已做稳定处理）。",
+      "description": "# 🟢 Easy: Cross-Entropy Loss（交叉熵损失）\n\n从零实现多分类 **Cross-Entropy Loss**。\n\n$$\\text{CE}(x, y) = -\\log\\frac{e^{x_y}}{\\sum_j e^{x_j}}$$\n\n### 函数签名\n```python\ndef cross_entropy_loss(logits: Tensor, targets: Tensor) -> Tensor:\n    # logits: (B, C) 浮点张量, targets: (B,) long 类别索引\n    # 返回: 标量 loss（按 batch 求均值）\n```\n\n### 要求\n- **禁止**使用 `F.cross_entropy` 或 `nn.CrossEntropyLoss`\n- 必须保证数值稳定性（使用 `logsumexp` 技巧）",
+      "solution_notes": "# 参考答案：Cross-Entropy Loss\n\n数值稳定版多分类交叉熵损失参考实现。"
+    },
+    "dropout": {
+      "title": "实现 Dropout",
+      "hint": "训练模式（training）：以概率 p 随机将元素置 0，并将保留的元素乘以 1/(1-p)（Inverted Dropout）。推理模式（eval）：原样返回。可用 torch.rand_like 与 p 比较构造 mask。",
+      "description": "# 🟢 Easy: 实现 Dropout\n\n从零实现 **Dropout** 正则化层。\n\n### 类签名\n```python\nclass MyDropout(nn.Module):\n    def __init__(self, p: float = 0.5): ...\n    def forward(self, x: Tensor) -> Tensor: ...\n```\n\n### 要求\n- **训练模式（training）**：每个元素以概率 `p` 置 0，其余保留元素按 `1/(1-p)` 缩放\n- **评估模式（eval）**：直接原样返回输入（恒等映射）\n- **禁止**使用 `nn.Dropout` 或 `F.dropout`",
+      "solution_notes": "# 参考答案：Dropout\n\nInverted Dropout 参考实现。"
+    },
+    "embedding": {
+      "title": "Embedding 层",
+      "hint": "将形状为 (num_embeddings, embedding_dim) 的权重矩阵注册为 nn.Parameter，前向直接查表返回 weight[indices]。",
+      "description": "# 🟢 Easy: Embedding 层\n\n从零实现 **Embedding 查表层（Lookup Table）**。\n\n### 类签名\n```python\nclass MyEmbedding(nn.Module):\n    def __init__(self, num_embeddings: int, embedding_dim: int): ...\n    def forward(self, indices: Tensor) -> Tensor: ...\n```\n\n### 要求\n- `self.weight`：形状为 `(num_embeddings, embedding_dim)` 的 `nn.Parameter`\n- 前向计算：直接按索引查表 `weight[indices]`\n- **禁止**使用 `nn.Embedding`",
+      "solution_notes": "# 参考答案：Embedding 层\n\nEmbedding 查表层参考实现。"
+    },
+    "gelu": {
+      "title": "GELU 激活函数",
+      "hint": "精确公式：$x \\cdot 0.5 \\cdot (1 + \\text{erf}(x / \\sqrt{2}))$；近似公式：$0.5x(1+\\tanh(\\sqrt{2/\\pi}(x+0.044715x^3)))$。本题请用 `torch.erf` 实现精确版本。",
+      "description": "# 🟢 Easy: GELU 激活函数\n\n从零实现 **GELU**（Gaussian Error Linear Unit）激活函数。\n\n$$\\text{GELU}(x) = x \\cdot \\Phi(x) = x \\cdot 0.5 \\cdot (1 + \\text{erf}(x / \\sqrt{2}))$$\n\n### 函数签名\n```python\ndef my_gelu(x: Tensor) -> Tensor: ...\n```\n\n### 要求\n- **禁止**使用 `F.gelu`、`nn.GELU` 或 `torch.nn.functional.gelu`\n- 使用 `torch.erf` 实现精确版本",
+      "solution_notes": "# 参考答案：GELU\n\n精确版 GELU 激活函数参考实现。"
+    },
+    "weight_init": {
+      "title": "Kaiming 初始化",
+      "hint": "fan_in 模式下：std = sqrt(2 / fan_in)，其中 fan_in = weight.shape[1]。用均值为 0、标准差为 std 的正态分布原地填充并返回该 tensor。",
+      "description": "# 🟢 Easy: Kaiming 初始化\n\n实现权重张量的 **Kaiming（He）正态初始化**。\n\n$$W \\sim \\mathcal{N}(0, \\text{std}^2) \\quad \\text{where} \\quad \\text{std} = \\sqrt{\\frac{2}{\\text{fan\\_in}}}$$\n\n### 函数签名\n```python\ndef kaiming_init(weight: Tensor) -> Tensor:\n    # 原地（in-place）使用 Kaiming normal 初始化 weight\n    # fan_in = weight.shape[1]\n    # 返回初始化后的 weight 张量\n```",
+      "solution_notes": "# 参考答案：Kaiming 初始化\n\nKaiming（He）正态初始化参考实现。"
+    },
+    "gradient_clipping": {
+      "title": "Gradient Norm Clipping（梯度范数裁剪）",
+      "hint": "总 L2 范数 total = sqrt(sum(p.grad.norm()^2))。若 total > max_norm，将所有参数的梯度原地乘以 max_norm / total，并返回裁剪前的原始总范数。",
+      "description": "# 🟢 Easy: Gradient Norm Clipping（梯度范数裁剪）\n\n实现训练稳定常用技术——**全局梯度范数裁剪**。\n\n### 函数签名\n```python\ndef clip_grad_norm(parameters, max_norm: float) -> float:\n    # 原地裁剪梯度，使全局总范数 <= max_norm\n    # 返回裁剪前的原始总范数（float）\n```\n\n### 算法步骤\n1. 计算全局总 L2 范数：`sqrt(sum(p.grad.norm()^2 for p in parameters))`\n2. 若 `total > max_norm`：将所有梯度按比例 `max_norm / total` 原地缩放\n3. 返回裁剪前的原始总范数",
+      "solution_notes": "# 参考答案：Gradient Norm Clipping\n\n全局梯度 L2 范数裁剪参考实现。"
+    },
+    "gradient_accumulation": {
+      "title": "Gradient Accumulation（梯度累积）",
+      "hint": "先清空一次梯度；遍历每个 micro-batch 做前向、loss / n_batches、backward()；循环结束后调用一次 optimizer.step()。除以微批数可使累积梯度与单次大 batch 等价。",
+      "description": "# 🟢 Easy: Gradient Accumulation（梯度累积）\n\n实现**带梯度累积的训练步**——用于在显存受限时模拟大 batch 训练。\n\n### 函数签名\n```python\ndef accumulated_step(model, optimizer, loss_fn, micro_batches) -> float:\n    # micro_batches: 由 (input, target) 组成的列表\n    # 返回: 平均 loss（float）\n```\n\n### 算法步骤\n1. 调用 `optimizer.zero_grad()`\n2. 遍历 `micro_batches` 中的每个 `(x, y)`：计算 `loss = loss_fn(model(x), y) / len(micro_batches)`，再执行 `loss.backward()`\n3. 调用一次 `optimizer.step()`\n4. 返回累积后的总平均 loss\n\n核心原理：在反向传播前把每个 micro-batch 的 loss 除以 `n`，累积得到的梯度就与直接跑一个大 batch 完全等价。",
+      "solution_notes": "# 参考答案：Gradient Accumulation\n\n梯度累积单步训练参考实现。"
+    },
+    "linear": {
+      "title": "Simple Linear 层（全连接层）",
+      "hint": "计算 y = x @ W^T + b。权重按 randn * (1 / sqrt(in_features)) 初始化，bias 初始化为全 0，两者都需要 requires_grad=True。",
+      "description": "# 🟡 Medium: Simple Linear 层\n\n从零实现全连接线性层：**$y = xW^T + b$**\n\n### 类签名\n```python\nclass SimpleLinear:\n    def __init__(self, in_features: int, out_features: int): ...\n    def forward(self, x: torch.Tensor) -> torch.Tensor: ...\n```\n\n### 要求\n- `self.weight`：形状 `(out_features, in_features)`，按 `randn * (1/√in_features)` 初始化\n- `self.bias`：形状 `(out_features,)`，全零初始化\n- 两者均须设置 `requires_grad=True`\n- `forward(x)` 计算 `x @ W^T + b`\n- **禁止**使用 `torch.nn.Linear`",
+      "solution_notes": "# 🟡 参考答案：Simple Linear 层\n\n全连接线性层 $y = xW^T + b$ 参考实现。"
+    },
+    "layernorm": {
+      "title": "实现 LayerNorm",
+      "hint": "沿最后一个维度归一化：$(x - \\mu) / \\sqrt{\\sigma^2 + \\epsilon}$，再乘以缩放参数 $\\gamma$ 并加上偏移参数 $\\beta$（方差使用 unbiased=False）。",
+      "description": "# 🟡 Medium: 实现 LayerNorm\n\n从零实现 **Layer Normalization（LayerNorm）**。\n\n$$\\text{LayerNorm}(x) = \\gamma \\cdot \\frac{x - \\mu}{\\sqrt{\\sigma^2 + \\epsilon}} + \\beta$$\n\n其中均值 $\\mu$ 和方差 $\\sigma^2$ 均沿**最后一个维度**计算。\n\n### 函数签名\n```python\ndef my_layer_norm(\n    x: torch.Tensor,      # 输入张量\n    gamma: torch.Tensor,   # 缩放参数（尺寸与最后一维相同）\n    beta: torch.Tensor,    # 偏移参数（尺寸与最后一维相同）\n    eps: float = 1e-5\n) -> torch.Tensor:\n    ...\n```\n\n### 要求\n- **禁止**使用 `F.layer_norm` 或 `torch.nn.LayerNorm`\n- 仅沿最后一个维度归一化\n- 必须支持 `autograd`",
+      "solution_notes": "# 🟡 参考答案：LayerNorm\n\nLayer Normalization 参考实现。\n\n$$\\text{LayerNorm}(x) = \\gamma \\cdot \\frac{x - \\mu}{\\sqrt{\\sigma^2 + \\epsilon}} + \\beta$$"
+    },
+    "batchnorm": {
+      "title": "实现 BatchNorm",
+      "hint": "区分 train/eval 模式：训练时沿 dim=0 计算当前 batch 统计量并用 momentum 原地更新 running_mean / running_var；推理时直接使用 running 统计量归一化。",
+      "description": "# 🟡 Medium: 实现 BatchNorm\n\n实现同时支持 **training（训练）** 与 **inference（推理）** 模式的 **Batch Normalization（BatchNorm）**。\n\n训练模式下，使用当前 **batch 统计量**归一化，并更新滑动统计量（running stats）：\n\n$$\\text{BN}(x) = \\gamma \\cdot \\frac{x - \\mu_B}{\\sqrt{\\sigma_B^2 + \\epsilon}} + \\beta$$\n\n其中 $\\mu_B$ 和 $\\sigma_B^2$ 是沿 **batch 维度（`dim=0`）**计算的均值和方差。\n\n推理模式下，直接使用传入的 **`running_mean` / `running_var`**，不再使用当前 batch 统计量。\n\n### 函数签名\n```python\ndef my_batch_norm(\n    x: torch.Tensor,\n    gamma: torch.Tensor,\n    beta: torch.Tensor,\n    running_mean: torch.Tensor,\n    running_var: torch.Tensor,\n    eps: float = 1e-5,\n    momentum: float = 0.1,\n    training: bool = True,\n) -> torch.Tensor:\n    # x: (N, D) — 对每个特征维跨所有样本归一化\n    # running_mean, running_var: 训练时原地更新；推理时原样使用\n```\n\n### 要求\n- **禁止**使用 `F.batch_norm`、`nn.BatchNorm1d` 等内置接口\n- 沿 `dim=0` 计算均值与方差（`unbiased=False`）\n- 按 PyTorch 约定更新滑动统计量：`running = (1 - momentum) * running + momentum * batch_stat`\n- `training=False` 时使用 `running_mean` / `running_var`\n- 必须支持对 `x`、`gamma`、`beta` 的 `autograd`（running 统计量应作为 buffer 处理，不追踪梯度）",
+      "solution_notes": "# 🟡 参考答案：BatchNorm\n\n同时支持训练/推理模式及 running stats 原地更新的 BatchNorm 参考实现。"
+    },
+    "rmsnorm": {
+      "title": "实现 RMSNorm",
+      "hint": "$\\text{RMS}(x) = \\sqrt{\\text{mean}(x^2) + \\epsilon}$，$\\text{RMSNorm}(x) = \\frac{x}{\\text{RMS}(x)} \\cdot \\text{weight}$。比 LayerNorm 更精简，不需要减均值。",
+      "description": "# 🟡 Medium: 实现 RMSNorm\n\n实现 **Root Mean Square Layer Normalization（RMSNorm）**——LLaMA、Gemma 等现代大模型普遍采用的归一化层。\n\n$$\\text{RMSNorm}(x) = \\frac{x}{\\text{RMS}(x)} \\cdot w, \\quad \\text{RMS}(x) = \\sqrt{\\frac{1}{d}\\sum x_i^2 + \\epsilon}$$\n\n### 函数签名\n```python\ndef rms_norm(x: torch.Tensor, weight: torch.Tensor, eps: float = 1e-6) -> torch.Tensor:\n    # 沿最后一维归一化，不做减均值（区别于 LayerNorm）\n```\n\n### 要求\n- **禁止**使用任何内置 Norm 层\n- 沿 `dim=-1` 归一化\n- 必须支持 `autograd`",
+      "solution_notes": "# 🟡 参考答案：RMSNorm\n\nRMSNorm 参考实现。"
+    },
+    "mlp": {
+      "title": "SwiGLU MLP",
+      "hint": "三个 nn.Linear：gate_proj(d, d_ff)、up_proj(d, d_ff)、down_proj(d_ff, d)。前向计算 down_proj(silu(gate_proj(x)) * up_proj(x))，其中 SiLU(x) = x * sigmoid(x)。",
+      "description": "# 🟡 Medium: SwiGLU MLP\n\n实现 LLaMA 等现代 LLM 中广泛使用的 **SwiGLU MLP**（前馈网络 FFN）。\n\n$$\\text{SwiGLU}(x) = \\text{down\\_proj}\\big(\\text{SiLU}(\\text{gate\\_proj}(x)) \\odot \\text{up\\_proj}(x)\\big)$$\n\n其中 $\\text{SiLU}(x) = x \\cdot \\sigma(x)$。\n\n### 类签名\n```python\nclass SwiGLUMLP(nn.Module):\n    def __init__(self, d_model: int, d_ff: int): ...\n    def forward(self, x: torch.Tensor) -> torch.Tensor: ...\n```\n\n### 要求\n- 继承自 `nn.Module`\n- `self.gate_proj`：`nn.Linear(d_model, d_ff)`\n- `self.up_proj`：`nn.Linear(d_model, d_ff)`\n- `self.down_proj`：`nn.Linear(d_ff, d_model)`\n- 激活函数使用 **SiLU**（又称 Swish），可直接调 `F.silu` 或手写 `x * torch.sigmoid(x)`\n\n### 为什么用 SwiGLU？\n相比经典的 `Linear → ReLU/GELU → Linear`，SwiGLU 引入了**门控机制（gating）**：`gate_proj` 控制信息通断比例，`up_proj` 提供特征内容。实践表明它在 PaLM、LLaMA、Mistral 等模型上持续优于标准 FFN。",
+      "solution_notes": "# 🟡 参考答案：SwiGLU MLP\n\nLLaMA / Mistral / PaLM 同款门控前馈网络参考实现。"
+    },
+    "conv2d": {
+      "title": "2D Convolution（二维卷积）",
+      "hint": "可用 F.unfold 提取滑动窗口 patch，或用嵌套循环逐输出位置计算 sum(patch * kernel)。支持 stride 和 padding（允许用 F.pad 做零填充）。",
+      "description": "# 🟡 Medium: 2D Convolution（二维卷积）\n\n从零实现 **2D 卷积（Conv2d）**。\n\n### 函数签名\n```python\ndef my_conv2d(x, weight, bias=None, stride=1, padding=0):\n    # x: (B, C_in, H, W), weight: (C_out, C_in, kH, kW)\n    # 返回: (B, C_out, H_out, W_out)\n```\n\n### 要求\n- **禁止**使用 `F.conv2d` 或 `nn.Conv2d`\n- 支持 `stride` 和 `padding` 参数\n- 允许使用 `F.pad` 进行零填充（zero-padding）",
+      "solution_notes": "# 参考答案：2D Convolution\n\n二维卷积参考实现。"
+    },
+    "cross_attention": {
+      "title": "Multi-Head Cross-Attention（多头交叉注意力）",
+      "hint": "Q 来自 decoder（x_q），K/V 来自 encoder（x_kv）。线性投影并切分多头，做 scaled dot-product attention（不加 causal mask），最后合并多头并输出投影。",
+      "description": "# 🟡 Medium: Multi-Head Cross-Attention\n\n实现 Encoder-Decoder 架构中的 **Multi-Head Cross-Attention**。\n\n### 类签名\n```python\nclass MultiHeadCrossAttention(nn.Module):\n    def __init__(self, d_model: int, num_heads: int): ...\n    def forward(self, x_q: Tensor, x_kv: Tensor) -> Tensor:\n        # x_q: (B, S_q, D) — decoder 的 query 序列\n        # x_kv: (B, S_kv, D) — encoder 的 key/value 序列\n```\n\n### 与 Self-Attention 的核心区别\n- `Q` 来自 decoder 输入，`K` 和 `V` 来自 encoder 输出（`S_q` 与 `S_kv` 可以不同）\n- 不需要 `causal mask`（所有 encoder 位置均可见）",
+      "solution_notes": "# 参考答案：Multi-Head Cross-Attention\n\n多头交叉注意力参考实现。"
+    },
+    "attention": {
+      "title": "Softmax Attention（缩放点积注意力）",
+      "hint": "$\\text{scores} = (Q K^T) / \\sqrt{d_k}$，再计算 $\\text{softmax}(\\text{scores}, \\text{dim}=-1) V$。可用 `torch.bmm` 做 batched 矩阵乘法。",
+      "description": "# 🔴 Hard: Softmax Attention（SDPA）\n\n实现 Transformer 的核心组件——**Scaled Dot-Product Attention**。\n\n$$\\text{Attention}(Q, K, V) = \\text{softmax}\\!\\left(\\frac{QK^T}{\\sqrt{d_k}}\\right)V$$\n\n### 函数签名\n```python\ndef scaled_dot_product_attention(\n    Q: torch.Tensor,  # (batch, seq_q, d_k)\n    K: torch.Tensor,  # (batch, seq_k, d_k)\n    V: torch.Tensor,  # (batch, seq_k, d_v)\n) -> torch.Tensor:   # (batch, seq_q, d_v)\n    ...\n```\n\n### 要求\n- **禁止**使用 `F.scaled_dot_product_attention`\n- **允许**使用 `torch.softmax` 和 `torch.bmm`\n- 必须支持 `autograd`\n- 必须支持 Cross-Attention（`seq_q != seq_k`）",
+      "solution_notes": "# 🔴 参考答案：Softmax Attention\n\nTransformer 核心 Scaled Dot-Product Attention 参考实现。\n\n$$\\text{Attention}(Q, K, V) = \\text{softmax}\\!\\left(\\frac{QK^T}{\\sqrt{d_k}}\\right)V$$"
+    },
+    "mha": {
+      "title": "Multi-Head Attention (MHA)",
+      "hint": "用 nn.Linear 做 Q/K/V/O 投影，d_k = d_model // num_heads。reshape 为 (B, heads, S, d_k)，逐 head 做 SDPA，拼回 (B, S_q, d_model) 后过输出投影。",
+      "description": "# 🔴 Hard: Multi-Head Attention (MHA)\n\n从零实现 Transformer 核心模块——**Multi-Head Attention**。\n\n$$\\text{MultiHead}(Q, K, V) = \\text{Concat}(\\text{head}_1, \\dots, \\text{head}_h) W^O$$\n$$\\text{head}_i = \\text{Attention}(Q W_i^Q,\\; K W_i^K,\\; V W_i^V)$$\n\n### 类签名\n```python\nclass MultiHeadAttention:\n    def __init__(self, d_model: int, num_heads: int): ...\n    def forward(self, Q, K, V) -> torch.Tensor: ...\n```\n\n### 要求\n- 使用 `nn.Linear(d_model, d_model)` 定义 `self.W_q`、`self.W_k`、`self.W_v`、`self.W_o`\n- 每个 head 的维度 `d_k = d_model // num_heads`\n- `forward(Q, K, V)`：`Q` 形状为 `(B, seq_q, d_model)`，`K/V` 形状为 `(B, seq_k, d_model)`\n- 必须支持 **Cross-Attention**（`seq_q != seq_k`）\n- **禁止**使用 `torch.nn.MultiheadAttention`\n- **允许**使用 `torch.softmax` 和 `torch.matmul`\n\n### 实现步骤\n1. 线性投影：`q = self.W_q(Q)`、`k = self.W_k(K)`、`v = self.W_v(V)`\n2. 切分多头并转置为 `(B, num_heads, seq, d_k)`\n3. 按 head 计算 Scaled Dot-Product Attention\n4. 合并多头还原为 `(B, seq_q, d_model)`\n5. 输出线性投影：`self.W_o(concat)`",
+      "solution_notes": "# 🔴 参考答案：Multi-Head Attention (MHA)\n\nMulti-Head Attention 参考实现。\n\n$$\\text{MultiHead}(Q, K, V) = \\text{Concat}(\\text{head}_1, \\dots, \\text{head}_h) W^O$$"
+    },
+    "causal_attention": {
+      "title": "Causal Self-Attention（因果自注意力）",
+      "hint": "与 Softmax Attention 相同，只是在 softmax 之前用 -inf 屏蔽未来位置。可用 torch.triu(..., diagonal=1) 生成上三角 mask。",
+      "description": "# 🔴 Hard: Causal Self-Attention（因果自注意力）\n\n实现 GPT 类 Decoder 模型使用的 **Causal（Masked）Self-Attention**。\n\n计算与 Softmax Attention 相同，但每个位置**只能关注自身及之前的位置**（不能偷看未来 token）：\n\n$$\\text{scores}_{ij} = \\begin{cases} \\frac{Q_i \\cdot K_j}{\\sqrt{d_k}} & \\text{if } j \\le i \\\\ -\\infty & \\text{if } j > i \\end{cases}$$\n\n### 函数签名\n```python\ndef causal_attention(Q, K, V):\n    # Q, K, V: (batch, seq, d) → output: (batch, seq, d_v)\n```\n\n### 要求\n- **禁止**使用 `F.scaled_dot_product_attention`\n- 位置 $i$ 只能关注所有满足 $j \\le i$ 的位置\n- **允许**使用 `torch.softmax`、`torch.bmm`、`torch.triu`",
+      "solution_notes": "# 🔴 参考答案：Causal Self-Attention\n\n带上三角 causal mask 的 Softmax Attention 参考实现。"
+    },
+    "gqa": {
+      "title": "Grouped Query Attention (GQA)",
+      "hint": "类似 MHA，但 KV head 数更少。W_k / W_v 投影到 num_kv_heads * d_k 维，用 repeat_interleave 将 KV heads 扩展到与 Q heads 数量一致。",
+      "description": "# 🔴 Hard: Grouped Query Attention (GQA)\n\n实现 LLaMA 2、Mistral 等模型采用的 **Grouped Query Attention（GQA）**，用于大幅减小 KV Cache 显存占用。\n\n结构类似 MHA，但 **KV head 数量少于 Q head**，每组 Q head 共享同一组 K/V head。\n\n### 类签名\n```python\nclass GroupQueryAttention:\n    def __init__(self, d_model: int, num_heads: int, num_kv_heads: int): ...\n    def forward(self, x) -> torch.Tensor:  # self-attention\n```\n\n### 要求\n- `self.W_q`：`nn.Linear(d_model, d_model)`（完整 Q 投影）\n- `self.W_k`：`nn.Linear(d_model, num_kv_heads * d_k)`（缩减 K 投影）\n- `self.W_v`：`nn.Linear(d_model, num_kv_heads * d_k)`（缩减 V 投影）\n- `self.W_o`：`nn.Linear(d_model, d_model)`（输出投影）\n- `d_k = d_model // num_heads`\n- 使用 `repeat_interleave` 扩展 KV heads 以匹配 Q heads 数量\n- 当 `num_kv_heads == num_heads` 时，行为应与标准 MHA 一致",
+      "solution_notes": "# 🔴 参考答案：Grouped Query Attention (GQA)\n\n共享 KV heads 的 GQA 参考实现。"
+    },
+    "sliding_window": {
+      "title": "Sliding Window Attention（滑动窗口注意力）",
+      "hint": "与 Softmax Attention 类似，但位置 i 只关注满足 |i - j| <= window_size 的位置 j，其余位置在 softmax 前用 -inf mask 掉。",
+      "description": "# 🔴 Hard: Sliding Window Attention（滑动窗口注意力）\n\n实现 Longformer、Mistral 等长上下文模型使用的 **Sliding Window Attention**。\n\n每个位置 $i$ 仅关注满足 $|i - j| \\le w$（窗口半径 $w$）的位置 $j$。\n\n### 函数签名\n```python\ndef sliding_window_attention(Q, K, V, window_size):\n    # Q, K, V: (batch, seq, d) → output: (batch, seq, d_v)\n    # window_size: int — 位置 i 关注区间 [i - w, i + w]\n```\n\n### 要求\n- **禁止**使用稀疏注意力第三方库\n- 窗口之外的位置用 `-inf` 屏蔽\n- `window_size=0`：只关注自身，输出应等于 `V`\n- `window_size >= seq_len`：等价于完整全注意力",
+      "solution_notes": "# 🔴 参考答案：Sliding Window Attention\n\n带带状窗口 mask 的 Softmax Attention 参考实现。"
+    },
+    "linear_attention": {
+      "title": "Linear Self-Attention（线性自注意力）",
+      "hint": "特征映射 phi(x) = elu(x) + 1。先算 phi(K)^T @ V 再乘以 phi(Q)（替代 softmax(Q @ K^T) @ V），并除以归一化项 phi(Q) @ sum(phi(K))。",
+      "description": "# 🔴 Hard: Linear Self-Attention（线性自注意力）\n\n实现复杂度为 $O(S \\cdot D^2)$（而非标准 $O(S^2 \\cdot D)$）的 **Linear Attention**，用于高效处理长序列。\n\n用**核特征映射** $\\phi$ 替代 softmax：\n\n$$\\text{LinearAttn}(Q,K,V) = \\frac{\\phi(Q) \\left(\\phi(K)^T V\\right)}{\\phi(Q) \\cdot \\sum \\phi(K)}$$\n\n### 特征映射\n采用 $\\phi(x) = \\text{elu}(x) + 1$（保证特征值非负）。\n\n### 函数签名\n```python\ndef linear_attention(Q, K, V):\n    # Q: (B, S, D_k), K: (B, S, D_k), V: (B, S, D_v)\n    # 返回: (B, S, D_v)\n```\n\n### 核心思路\n利用矩阵乘法结合律，不要构造 $S \\times S$ 的注意力矩阵，而是先计算 $\\phi(K)^T V$（仅 $D_k \\times D_v$），再左乘 $\\phi(Q)$。\n\n### 要求\n- 必须使用特征映射（**禁止**使用 softmax）\n- 复杂度须为 $O(S \\cdot D^2)$，在长序列下运行快速\n- **允许**使用 `F.elu`",
+      "solution_notes": "# 🔴 参考答案：Linear Self-Attention\n\n基于 elu+1 特征映射的线性注意力参考实现。"
+    },
+    "kv_cache": {
+      "title": "KV Cache Attention",
+      "hint": "先做 Q/K/V 投影并 reshape 为 (B, num_heads, S, d_k)。若有 cache，沿 dim=2 拼接历史与当前 K/V；prefill 阶段加 causal mask；返回 (output, (K_all, V_all))，cache 形状为 (B, num_heads, S_total, d_k)。",
+      "description": "# 🔴 Hard: KV Cache Attention\n\n实现用于大模型自回归推理加速的 **带 KV Cache 的 Multi-Head Attention**。\n\n在 LLM 生成阶段，每步重新计算历史所有 token 的 K/V 投影非常浪费。**KV Cache** 会缓存之前算好的 K 和 V，每步只需对新增 token 做投影。\n\n### 类签名\n```python\nclass KVCacheAttention(nn.Module):\n    def __init__(self, d_model: int, num_heads: int): ...\n    def forward(self, x: torch.Tensor, cache=None) -> tuple[torch.Tensor, tuple]:\n        # x: (B, S_new, D) — 当前新输入 token\n        # cache: None 或 (K_past, V_past)，各自形状为 (B, num_heads, S_past, d_k)\n        # 返回: (output, (K_all, V_all))\n```\n\n### 要求\n- 继承自 `nn.Module`\n- 使用 `nn.Linear` 定义 `self.W_q`、`self.W_k`、`self.W_v`、`self.W_o`\n- `cache=None`（Prefill 阶段）：施加 **causal mask**，返回完整 K/V 作为新 cache\n- 传入 `cache`（Decode 阶段）：沿序列维拼接历史与当前 K/V；单 token decode 无需 causal mask\n- 逐步增量 decode 的输出必须与一次性全序列前向计算**完全一致**\n\n### 流程示意\n```\nPrefill:  [t0 t1 t2 t3] → 完整 causal attention → cache = (K_{0:3}, V_{0:3})\nDecode:   [t4]           → Q=t4, K/V=cache+t4   → cache = (K_{0:4}, V_{0:4})\nDecode:   [t5]           → Q=t5, K/V=cache+t5   → cache = (K_{0:5}, V_{0:5})\n```",
+      "solution_notes": "# 🔴 参考答案：KV Cache Attention\n\n用于自回归推理加速的 KV Cache 多头注意力参考实现。"
+    },
+    "rope": {
+      "title": "RoPE（旋转位置编码）",
+      "hint": "将最后一维按奇偶成对切分 $(x_{\\text{even}}, x_{\\text{odd}})$，计算角度 $\\theta = \\text{pos} / 10000^{2i/d}$，旋转得到 $[x_e\\cos\\theta - x_o\\sin\\theta,\\; x_e\\sin\\theta + x_o\\cos\\theta]$，再拼回原形状。",
+      "description": "# 🔴 Hard: RoPE（Rotary Position Embedding）\n\n实现 LLaMA、GPT-NeoX 及绝大多数现代 LLM 采用的 **RoPE（旋转位置编码）**。\n\n### 函数签名\n```python\ndef apply_rope(q: Tensor, k: Tensor) -> tuple[Tensor, Tensor]:\n    # q, k: (B, S, D)，其中 D 为偶数\n    # 返回旋转后的 (q, k)，shape 保持不变\n```\n\n### 核心思路\n将向量的相邻两维配对，每对按角度 $\\theta = \\text{pos} / 10000^{2i/D}$ 做二维旋转：\n```\n[x_0, x_1] → [x_0*cosθ - x_1*sinθ, x_0*sinθ + x_1*cosθ]\n```\n这样旋转后的内积 `dot(q_rot[i], k_rot[j])` 仅依赖于相对位置差 `i - j`。",
+      "solution_notes": "# 参考答案：RoPE\n\nRotary Position Embedding（旋转位置编码）参考实现。"
+    },
+    "flash_attention": {
+      "title": "FlashAttention（分块在线版）",
+      "hint": "将 Q 按 block_size 分块；对每个 Q 块遍历 K/V 块，使用 online softmax 维护当前行最大值 max 和分母和 sum；当最大值更新时按 exp(old_max - new_max) 修正累加器，最后 output = acc / row_sum。",
+      "description": "# 🔴 Hard: FlashAttention（Tiled 分块版）\n\n实现 FlashAttention 的核心算法——**分块注意力 + Online Softmax**。\n\n### 函数签名\n```python\ndef flash_attention(Q, K, V, block_size=32) -> Tensor:\n    # Q, K, V: (B, S, D)\n    # 返回: (B, S, D) — 数值须与标准 Attention 一致\n```\n\n### 核心思想\n不显式实例化完整的 $S \\times S$ 注意力矩阵，而是分块累加：\n1. 按 `block_size` 遍历每个 Q 块，内层遍历所有 K/V 块\n2. 使用 **Online Softmax**：维护当前行的滑动最大值 `max` 与归一化分母 `sum`\n3. 最大值更新时缩放旧累加器：`acc *= exp(old_max - new_max)`\n4. 遍历结束后归一化：`output = acc / row_sum`\n\n计算结果必须与标准 Softmax Attention **数值完全一致**。",
+      "solution_notes": "# 参考答案：FlashAttention（Tiled）\n\n分块 + Online Softmax 注意力参考实现。"
+    },
+    "lora": {
+      "title": "LoRA（低秩适配）",
+      "hint": "冻结基础 nn.Linear。新增可训练 nn.Parameter：lora_A (rank, in_features) 随机初始化，lora_B (out_features, rank) 全零初始化。前向计算 linear(x) + (x @ A^T @ B^T) * (alpha / rank)。",
+      "description": "# 🟡 Medium: LoRA（Low-Rank Adaptation）\n\n实现大模型参数高效微调（PEFT）的核心模块——**LoRA**。\n\n$$h = W_0 x + \\frac{\\alpha}{r} B A x$$\n\n### 类签名\n```python\nclass LoRALinear(nn.Module):\n    def __init__(self, in_features, out_features, rank, alpha=1.0): ...\n    def forward(self, x: Tensor) -> Tensor: ...\n```\n\n### 要求\n- `self.linear`：冻结参数的 `nn.Linear`（`weight` 与 `bias` 的 `requires_grad=False`）\n- `self.lora_A`：`nn.Parameter(rank, in_features)`，随机初始化\n- `self.lora_B`：`nn.Parameter(out_features, rank)`，**全零初始化**（确保训练初期旁路输出为 0）\n- 缩放系数：`alpha / rank`",
+      "solution_notes": "# 参考答案：LoRA\n\nLoRA 低秩适配线性层参考实现。"
+    },
+    "vit_patch": {
+      "title": "ViT Patch Embedding",
+      "hint": "将图像切分为互不重叠的 patch：(B, C, H, W) -> (B, num_patches, C*P*P)，再用 nn.Linear(C*P*P, embed_dim) 投影。num_patches = (img_size // patch_size) ** 2。",
+      "description": "# 🟡 Medium: ViT Patch Embedding\n\n实现 Vision Transformer（ViT）中的 **Patch Embedding** 层。\n\n### 类签名\n```python\nclass PatchEmbedding(nn.Module):\n    def __init__(self, img_size, patch_size, in_channels, embed_dim): ...\n    def forward(self, x: Tensor) -> Tensor:\n        # x: (B, C, H, W)\n        # 返回: (B, num_patches, embed_dim)\n```\n\n### 算法步骤\n1. 将图像切分展平为互不重叠的 patch：`(B, C, H, W)` → `(B, N, C*P*P)`\n2. 通过线性层投影每个 patch：`nn.Linear(C*P*P, embed_dim)`\n3. `num_patches = (img_size // patch_size) ** 2`",
+      "solution_notes": "# 参考答案：ViT Patch Embedding\n\nViT 图像分块嵌入层参考实现。"
+    },
+    "gpt2_block": {
+      "title": "GPT-2 Transformer Block",
+      "hint": "Pre-Norm 结构：x = x + attn(ln1(x))，x = x + mlp(ln2(x))。MLP 为 Linear(d, 4d) -> GELU -> Linear(4d, d)，Attention 须带 causal mask，继承 nn.Module。",
+      "description": "# 🔴 Hard: GPT-2 Transformer Block\n\n综合前面所学模块，组装一个完整的 **GPT-2 风格 Transformer Block**。\n\n### 结构（Pre-Norm）\n```\nx = x + causal_self_attention(ln1(x))\nx = x + mlp(ln2(x))\n```\n\n### 类签名\n```python\nclass GPT2Block(nn.Module):\n    def __init__(self, d_model: int, num_heads: int): ...\n    def forward(self, x: torch.Tensor) -> torch.Tensor: ...\n```\n\n### 要求\n- 继承自 `nn.Module`\n- `self.ln1`、`self.ln2`：`nn.LayerNorm(d_model)`\n- `self.W_q`、`self.W_k`、`self.W_v`、`self.W_o`：Attention 线性投影层（`nn.Linear`）\n- `self.mlp`：`nn.Sequential(Linear(d, 4d), GELU(), Linear(4d, d))`\n- Attention 必须为 **Causal**（屏蔽未来位置）\n- 采用 **Pre-Norm** 结构（先 LayerNorm 再进 Attention / MLP）并保留两条残差连接",
+      "solution_notes": "# 🔴 参考答案：GPT-2 Transformer Block\n\nPre-Norm + Causal Self-Attention + 4x GELU MLP 完整 Block 参考实现。"
+    },
+    "moe": {
+      "title": "Mixture of Experts (MoE)",
+      "hint": "Router：Linear(d, num_experts) -> topk -> softmax。每个 expert 为 Linear -> ReLU -> Linear。对每个 token 计算其 top-k 个 expert 输出的加权和。",
+      "description": "# 🔴 Hard: Mixture of Experts (MoE)\n\n实现 Mixtral / Switch Transformer 风格的 **Mixture of Experts（MoE）** 稀疏专家层。\n\n### 类签名\n```python\nclass MixtureOfExperts(nn.Module):\n    def __init__(self, d_model, d_ff, num_experts, top_k=2): ...\n    def forward(self, x: Tensor) -> Tensor:\n        # x: (B, S, D) -> (B, S, D)\n```\n\n### 结构要求\n- `self.router`：`nn.Linear(d_model, num_experts)`（门控路由网络）\n- `self.experts`：`nn.ModuleList`，包含 `num_experts` 个 MLP（`Linear → ReLU → Linear`）\n- 对每个 token 选出 `top_k` 个专家，用归一化后的门控权重对所选专家输出加权求和",
+      "solution_notes": "# 参考答案：Mixture of Experts (MoE)\n\nTop-k 稀疏路由 MoE 层参考实现。"
+    },
+    "adam": {
+      "title": "Adam 优化器",
+      "hint": "为每个参数维护一阶矩 $m$ 和二阶矩 $v$：$m = \\beta_1 m + (1-\\beta_1)\\nabla$，$v = \\beta_2 v + (1-\\beta_2)\\nabla^2$；偏差修正 $\\hat{m} = m/(1-\\beta_1^t)$、$\\hat{v} = v/(1-\\beta_2^t)$；原地更新 $p \\leftarrow p - \\text{lr} \\cdot \\hat{m} / (\\sqrt{\\hat{v}} + \\epsilon)$。",
+      "description": "# 🟡 Medium: Adam 优化器\n\n从零实现 **Adam** 优化器。\n\n### 类签名\n```python\nclass MyAdam:\n    def __init__(self, params, lr=1e-3, betas=(0.9, 0.999), eps=1e-8): ...\n    def step(self): ...\n    def zero_grad(self): ...\n```\n\n### 更新公式（逐参数）\n```\nm = β1 * m + (1 - β1) * grad\nv = β2 * v + (1 - β2) * grad²\nm̂ = m / (1 - β1ᵗ)    # 偏差修正（bias correction）\nv̂ = v / (1 - β2ᵗ)\np -= lr * m̂ / (√v̂ + ε)\n```",
+      "solution_notes": "# 参考答案：Adam 优化器\n\n带一二阶矩估计与偏差修正的 Adam 优化器参考实现。"
+    },
+    "cosine_lr": {
+      "title": "Cosine LR Scheduler（带 Warmup）",
+      "hint": "Warmup 阶段在 warmup_steps 内从 0 线性上升到 max_lr；之后按余弦衰减：min_lr + 0.5 * (max_lr - min_lr) * (1 + cos(pi * progress))。",
+      "description": "# 🟡 Medium: Cosine LR Scheduler（带线性 Warmup）\n\n实现大模型训练标配的**线性 Warmup + 余弦退火学习率调度器**。\n\n### 函数签名\n```python\ndef cosine_lr_schedule(step, total_steps, warmup_steps, max_lr, min_lr=0.0) -> float:\n```\n\n### 调度规则\n```\nstep < warmup:  lr = max_lr * step / warmup_steps  （线性上升）\nstep >= warmup: lr = min_lr + 0.5 * (max_lr - min_lr) * (1 + cos(π * progress))\n```\n其中 `progress = (step - warmup_steps) / (total_steps - warmup_steps)`。",
+      "solution_notes": "# 参考答案：Cosine LR Scheduler\n\n带线性 Warmup 的余弦学习率调度器参考实现。"
+    },
+    "linear_regression": {
+      "title": "Linear Regression（线性回归三种实现）",
+      "hint": "解析解：给 X 拼一列全 1，用 torch.linalg.lstsq 求解。手写梯度下降：∇w = (2/N) X^T (y_hat - y)，原地更新 w 和 b。nn.Linear：用 nn.Linear(D, 1) + MSELoss + optimizer 训练循环。",
+      "description": "# 🟡 Medium: Linear Regression（线性回归）\n\n用纯 PyTorch 通过**三种不同方式**实现线性回归。\n\n给定输入特征 `X`（形状 `(N, D)`）和目标值 `y`（形状 `(N,)`），求解权重 `w`（形状 `(D,)`）与偏置标量 `b`，使：\n\n$$\\hat{y} = Xw + b$$\n\n### 类签名\n```python\nclass LinearRegression:\n    def closed_form(self, X: Tensor, y: Tensor) -> tuple[Tensor, Tensor]: ...\n    def gradient_descent(self, X: Tensor, y: Tensor, lr=0.01, steps=1000) -> tuple[Tensor, Tensor]: ...\n    def nn_linear(self, X: Tensor, y: Tensor, lr=0.01, steps=1000) -> tuple[Tensor, Tensor]: ...\n```\n\n三个方法均返回 `(w, b)`，其中 `w` 形状为 `(D,)`，`b` 为标量（形状 `()`）。\n\n### 方法 1 — 解析解（Normal Equation）\n给 `X` 拼接一列全 `1`，求解：\n\n$$\\theta = (X_{aug}^T X_{aug})^{-1} X_{aug}^T y$$\n\n也可使用 `torch.linalg.lstsq` 或 `torch.linalg.solve`。\n\n### 方法 2 — 手写梯度下降（禁用 autograd）\n将 `w`、`b` 初始化为 0，迭代 `steps` 步：\n```\npred = X @ w + b\nerror = pred - y\ngrad_w = (2/N) * X^T @ error\ngrad_b = (2/N) * error.sum()\nw -= lr * grad_w\nb -= lr * grad_b\n```\n\n### 方法 3 — PyTorch `nn.Linear`\n创建 `nn.Linear(D, 1)`，配合 `nn.MSELoss` 和优化器（如 `torch.optim.SGD`）训练，结束后提取 `w` 和 `b`。\n\n### 要求\n- 所有输入输出必须为 **PyTorch Tensor**\n- **禁止**使用 numpy 或 sklearn\n- `closed_form` 不得使用迭代优化\n- `gradient_descent` 必须手动推导计算梯度（不使用 `autograd`）\n- `nn_linear` 应使用 `torch.nn.Linear` 和 `loss.backward()`",
+      "solution_notes": "# 🟡 参考答案：Linear Regression\n\n解析解、手写梯度下降与 `nn.Linear` 三种线性回归参考实现。"
+    },
+    "topk_sampling": {
+      "title": "Top-k / Top-p (Nucleus) Sampling",
+      "hint": "先除以 temperature；Top-k 将小于第 k 大值的 logits 置为 -inf；Top-p 按概率降序排列并计算累积概率 cumsum，屏蔽超出 p 的 token（注意保留首个触发阈值的 token）；最后 softmax 并采样。",
+      "description": "# 🟡 Medium: Top-k / Top-p (Nucleus) Sampling\n\n实现 LLM 推理标准解码策略——**带 Temperature、Top-k 与 Top-p（核采样）过滤的采样**。\n\n### 函数签名\n```python\ndef sample_top_k_top_p(logits, top_k=0, top_p=1.0, temperature=1.0) -> int:\n    # logits: (V,) 未归一化的对数几率\n    # 返回: 采样出的 token 索引（int）\n```\n\n### 算法步骤\n1. 温度缩放：`logits /= temperature`\n2. Top-k 过滤：仅保留最大的 `top_k` 个 logits，其余置为 `-inf`\n3. Top-p 过滤：按概率降序排列，将累积概率超过 `top_p` 的尾部 token 屏蔽\n4. 对过滤后的分布做 softmax 并采样返回 token 索引",
+      "solution_notes": "# 参考答案：Top-k / Top-p Sampling\n\nTemperature + Top-k + Top-p 采样参考实现。"
+    },
+    "beam_search": {
+      "title": "Beam Search（束搜索解码）",
+      "hint": "维护 beam_width 条候选序列。每步展开每条候选并累加 logprob，保留总分最高的 beam_width 条；当所有候选均以 eos_token 结束或达到 max_len 时停止。",
+      "description": "# 🟡 Medium: Beam Search（束搜索解码）\n\n实现序列生成的经典解码算法——**Beam Search**。\n\n### 函数签名\n```python\ndef beam_search(log_prob_fn, start_token, max_len, beam_width, eos_token) -> list[int]:\n    # log_prob_fn: 接收当前 token 列表，返回下一步 (V,) log-probabilities\n    # 返回: 得分最高的 token 序列（list[int]）\n```\n\n### 算法步骤\n1. 初始化候选束：`[(0.0, [start_token])]`\n2. 每一步用下一个可能的 top token 扩展每条未结束的候选束\n3. 按累积 log-probability 保留得分最高的 `beam_width` 条序列\n4. 当最优候选以 `eos_token` 结尾或达到 `max_len` 时结束返回",
+      "solution_notes": "# 参考答案：Beam Search\n\n束搜索解码算法参考实现。"
+    },
+    "speculative_decoding": {
+      "title": "Speculative Decoding（投机解码）",
+      "hint": "对每个 draft token i：以概率 min(1, p_target[i, tok] / p_draft[i, tok]) 接受；一旦拒绝，则从归一化后的 max(0, p_target - p_draft) 中重采样一个 token 并立即终止返回。",
+      "description": "# 🔴 Hard: Speculative Decoding（投机解码）\n\n实现大模型推理无损加速技术 **Speculative Decoding** 的核心**接受/拒绝采样步骤**。\n\n### 函数签名\n```python\ndef speculative_decode(target_probs, draft_probs, draft_tokens) -> list[int]:\n    # target_probs: (K, V) 大模型（target model）给出的概率分布\n    # draft_probs:  (K, V) 小模型（draft model）给出的概率分布\n    # draft_tokens: (K,)   小模型草拟出的 K 个 token\n    # 返回: 最终被接受的 token 列表（长度为 1 到 K）\n```\n\n### 算法步骤\n遍历每个位置 `i = 0, ..., K-1`：\n1. 计算比率 `ratio = target_probs[i, token_i] / draft_probs[i, token_i]`\n2. 以概率 `min(1, ratio)` 接受该 token\n3. 若被拒绝：从残差分布 `normalize(max(0, target_probs[i] - draft_probs[i]))` 中重采样 1 个 token，追加到结果并立即停止",
+      "solution_notes": "# 参考答案：Speculative Decoding\n\n投机解码接受/拒绝采样步骤参考实现。"
+    },
+    "bpe": {
+      "title": "Byte-Pair Encoding (BPE 分词)",
+      "hint": "train：将每个词拆成字符列表并加词尾标记 </w>，迭代统计全语料最高频相邻符号对并合并，记录合并规则；encode：按学到的合并顺序依次应用规则得到 subword 列表。",
+      "description": "# 🔴 Hard: Byte-Pair Encoding (BPE)\n\n实现 GPT / LLaMA 分词器的基础算法——**简易 BPE Tokenizer**。\n\n### 类签名\n```python\nclass SimpleBPE:\n    def __init__(self): ...\n    def train(self, corpus: list[str], num_merges: int): ...\n    def encode(self, text: str) -> list[str]: ...\n```\n\n### 训练算法（`train`）\n1. 将语料中每个词拆分为单字符并附上词尾结束符 `</w>`\n2. 统计整个语料中所有相邻符号对（adjacent pairs）的出现频次\n3. 合并频次最高的符号对为一个新 token，并记录该合并规则\n4. 重复执行 `num_merges` 轮",
+      "solution_notes": "# 参考答案：Byte-Pair Encoding (BPE)\n\n含 train 与 encode 的 BPE 分词器参考实现。"
+    },
+    "int8_quantization": {
+      "title": "INT8 Quantized Linear（权重量化线性层）",
+      "hint": "逐通道（per-channel）scale = abs(weight).max(dim=1) / 127。量化：round(weight / scale).clamp(-128, 127).to(int8) 并用 register_buffer 保存。前向先反量化再做矩阵乘。",
+      "description": "# 🔴 Hard: INT8 Quantized Linear\n\n实现使用 **INT8 权重**的后训练量化（PTQ）线性层。\n\n### 类签名\n```python\nclass Int8Linear(nn.Module):\n    def __init__(self, weight: Tensor, bias: Tensor = None): ...\n    def forward(self, x: Tensor) -> Tensor: ...\n```\n\n### 量化方案（Per-Channel 对称量化）\n1. 计算逐输出通道缩放因子：`scale = weight.abs().max(dim=1) / 127`\n2. 量化权重：`weight_int8 = round(weight / scale).clamp(-128, 127).to(int8)`\n3. 通过 `register_buffer` 保存量化权重与 `scale`（不可训练参数）\n4. 前向计算：先反量化（`weight_int8.float() * scale`），再与输入做矩阵乘法",
+      "solution_notes": "# 参考答案：INT8 Quantized Linear\n\nPer-Channel INT8 权重量化线性层参考实现。"
+    },
+    "dpo_loss": {
+      "title": "DPO Loss（直接偏好优化损失）",
+      "hint": "L = -log(sigmoid(beta * ((pi_chosen - ref_chosen) - (pi_rejected - ref_rejected))))，可用 F.logsigmoid 保证数值稳定，最后对 batch 求均值。",
+      "description": "# 🔴 Hard: DPO Loss\n\n实现大模型偏好对齐的标准损失函数——**Direct Preference Optimization（DPO）Loss**。\n\n$$\\mathcal{L}_{\\text{DPO}} = -\\log \\sigma\\Big(\\beta \\big[\\log\\frac{\\pi(y_w)}{\\text{ref}(y_w)} - \\log\\frac{\\pi(y_l)}{\\text{ref}(y_l)}\\big]\\Big)$$\n\n### 函数签名\n```python\ndef dpo_loss(policy_chosen_logps, policy_rejected_logps,\n             ref_chosen_logps, ref_rejected_logps, beta=0.1) -> Tensor:\n    # 所有输入均为 (B,) 形状的对数概率（log-probabilities）\n    # 返回: 标量 loss\n```",
+      "solution_notes": "# 参考答案：DPO Loss\n\nDirect Preference Optimization（DPO）损失函数参考实现。"
+    },
+    "grpo_loss": {
+      "title": "GRPO Loss（组相对策略优化损失）",
+      "hint": "按 group 分组归一化奖励：A_i = (r_i - mean_g) / (std_g + eps)。注意对 A_i 做 detach 截断梯度，然后返回 -mean(A_i * logps)。",
+      "description": "# 🔴 Hard: GRPO Loss\n\n实现 **Group Relative Policy Optimization（GRPO）Loss**——RLAIF 与 DeepSeek 系列广泛使用的组内相对基线策略优化目标。\n\n给定一个 batch 的对数概率 `logps`、标量奖励 `rewards` 以及分组标识 `group_ids`（同一个 prompt 采样出的多条回答属于同一组），定义组内归一化优势（advantage）：\n\n$$A_i = \\frac{r_i - \\bar r_{g(i)}}{\\text{std}_{g(i)} + \\epsilon}$$\n\n其中 $\\bar r_{g(i)}$ 和 $\\text{std}_{g(i)}$ 分别是样本 $i$ 所在组内所有奖励的均值和标准差。\n\nGRPO 损失为经 stop-grad 优势加权的负对数概率均值：\n\n$$\\mathcal{L}_{\\text{GRPO}} = -\\mathbb{E}_i \\big[\\,\\text{stop\\_grad}(A_i)\\, \\log \\pi_\\theta(y_i)\\big]$$\n\n### 函数签名\n```python\nfrom torch import Tensor\n\ndef grpo_loss(logps: Tensor, rewards: Tensor, group_ids: Tensor,\n              eps: float = 1e-5) -> Tensor:\n    \"\"\"计算一个 batch 的 GRPO Loss。\n\n    logps: (B,) 每条采样回答的策略 log-prob\n    rewards: (B,) 每条回答的标量奖励\n    group_ids: (B,) 整数分组 ID，相同 ID 表示来自同一个 prompt\n    returns: 标量 loss (Tensor)\n    \"\"\"\n```",
+      "solution_notes": "# 参考答案：GRPO Loss\n\nGroup Relative Policy Optimization（GRPO）损失函数参考实现。"
+    },
+    "ppo_loss": {
+      "title": "PPO Clipped Loss（近端策略优化截断损失）",
+      "hint": "计算概率比 r = exp(new_logps - old_logps.detach())；构造 unclipped = r * adv.detach() 和 clipped = clamp(r, 1-clip, 1+clip) * adv.detach()；返回 -min(unclipped, clipped).mean()。梯度只能流经 new_logps。",
+      "description": "# 🔴 Hard: PPO Clipped Loss\n\n实现 **PPO（Proximal Policy Optimization）** 核心的 **Clipped Surrogate Loss**。\n\n给定输入：\n- `new_logps`：当前策略的对数概率，形状 $(B,)$\n- `old_logps`：旧策略的对数概率，形状 $(B,)$\n- `advantages`：优势估计值，形状 $(B,)$\n\n定义重要性采样概率比：\n\n$$r_i = \\exp(\\text{new\\_logps}_i - \\text{old\\_logps}_i)$$\n\n分别计算未截断项与截断项：\n- $L^{\\text{unclipped}}_i = r_i A_i$\n- $L^{\\text{clipped}}_i = \\operatorname{clip}(r_i, 1-\\epsilon, 1+\\epsilon) A_i$\n\n最终损失为逐样本取较小值后的负 batch 均值：\n\n$$\\mathcal{L}_{\\text{PPO}} = -\\mathbb{E}_i\\big[\\min(L^{\\text{unclipped}}_i, L^{\\text{clipped}}_i)\\big]$$\n\n**实现注意**：务必对 `old_logps` 和 `advantages` 做 `detach()`，确保梯度仅流经 `new_logps`。\n\n### 函数签名\n```python\nfrom torch import Tensor\n\ndef ppo_loss(new_logps: Tensor, old_logps: Tensor, advantages: Tensor,\n             clip_ratio: float = 0.2) -> Tensor:\n    \"\"\"计算一个 batch 的 PPO clipped surrogate loss。\"\"\"\n```",
+      "solution_notes": "# 参考答案：PPO Clipped Loss\n\nPPO Clipped Surrogate Loss 参考实现。"
+    },
+    "opd_loss": {
+      "title": "OPD Loss（On-Policy 蒸馏损失）",
+      "hint": "计算学生分布到每个教师分布的逆向 KL：KL(pi_student || pi_teacher) = sum_v p_student(v) * (log p_student(v) - log p_teacher(v))。按归一化 teacher_weights 加权平均，若有 mask 则只对有效 token 求均值，最后乘以 temperature ** 2。",
+      "description": "# 🔴 Hard: OPD Loss（On-Policy Distillation）\n\n实现 **On-Policy Distillation（OPD）** 损失函数——用于在学生策略自身采样的轨迹上，将一个或多个教师策略蒸馏到学生模型中。\n\n在每个 token 位置上，OPD 最小化从学生分布到各教师分布的加权 **逆向 KL 散度（Reverse KL）**：\n\n$$\\mathcal{L}_{\\text{OPD}} = \\sum_j w_j\\,D_{\\text{KL}}\\big(\\pi_\\theta(\\cdot \\mid x)\\;||\\;\\pi_{E_j}(\\cdot \\mid x)\\big)$$\n\n其中：\n\n$$D_{\\text{KL}}(p||q) = \\sum_v p(v)\\,[\\log p(v) - \\log q(v)]$$\n\n### 函数签名\n```python\nfrom torch import Tensor\n\ndef opd_loss(student_logits: Tensor,\n             teacher_logits: Tensor,\n             teacher_weights: Tensor | None = None,\n             mask: Tensor | None = None,\n             temperature: float = 1.0) -> Tensor:\n    \"\"\"OPD 逆向 KL 蒸馏损失。\n\n    student_logits: (..., V) 学生策略输出的 logits\n    teacher_logits: (..., V) 单教师 logits，或 (T, ..., V) T 个教师的 logits\n    teacher_weights: 可选 (T,) 权重，内部归一化\n    mask: 可选 (...) token 掩码，1 = 计入损失，0 = 忽略\n    temperature: 蒸馏用 softmax 温度（最终 loss 乘以 temperature^2）\n    returns: 标量 loss (Tensor)\n    \"\"\"\n```",
+      "solution_notes": "# 参考答案：OPD Loss\n\nOn-Policy Distillation（逆向 KL 蒸馏）损失参考实现。"
+    }
+  }
+}
