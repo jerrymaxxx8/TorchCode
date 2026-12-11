@@ -3,8 +3,9 @@ import os
 import sys
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -20,13 +21,27 @@ from api.parser import get_all_templates, get_all_solutions, parse_welcome_categ
 
 app = FastAPI(title="TorchCode UI Backend")
 
+# The API runs submitted code, so only the local web UI may call it.
+# CORS keeps other sites from sending JSON here; the Host check below also stops
+# DNS-rebinding pages, which look same-origin to the browser.
+ALLOWED_ORIGINS = ["http://localhost:3000", "http://127.0.0.1:3000"]
+ALLOWED_HOSTNAMES = {"localhost", "127.0.0.1"}
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=ALLOWED_ORIGINS,
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
+    allow_headers=["Content-Type"],
 )
+
+
+@app.middleware("http")
+async def only_local_ui(request: Request, call_next):
+    origin = request.headers.get("origin")
+    hostname = request.headers.get("host", "").rsplit(":", 1)[0]
+    if (origin is not None and origin not in ALLOWED_ORIGINS) or hostname not in ALLOWED_HOSTNAMES:
+        return JSONResponse({"detail": "Only the local TorchCode UI may use this API."}, status_code=403)
+    return await call_next(request)
 
 # Parse once at startup — zero repeated disk I/O during practice
 TEMPLATES = get_all_templates()
