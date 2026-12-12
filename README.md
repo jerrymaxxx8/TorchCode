@@ -8,6 +8,9 @@ app_port: 7860
 pinned: false
 ---
 
+> [!NOTE]
+> **This is a fork of [duoan/TorchCode](https://github.com/duoan/TorchCode).** It adds a Chinese mode and a redesigned standalone web UI: problems ordered by the course outline, code saved to disk, debug runs, a solution tab, shared progress, one-command start (`./start_ui.sh`), and an API that only the local UI can call. See **[README_zh.md](README_zh.md)** (中文说明) for details. Everything below is the original README.
+
 <div align="center">
 
 # 🔥 TorchCode
