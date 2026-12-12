@@ -1,130 +1,175 @@
----
-title: TorchCode
-emoji: 🔥
-colorFrom: red
-colorTo: yellow
-sdk: docker
-app_port: 7860
-pinned: false
----
-
-> [!NOTE]
-> **This is a fork of [duoan/TorchCode](https://github.com/duoan/TorchCode).** It adds a Chinese mode and a redesigned standalone web UI: problems ordered by the course outline, code saved to disk, debug runs, a solution tab, shared progress, one-command start (`./start_ui.sh`), and an API that only the local UI can call. See **[README_zh.md](README_zh.md)** (中文说明) for details. Everything below is the original README.
-
 <div align="center">
 
-# 🔥 TorchCode
+# 🔥 TorchCode · Chinese edition
 
-**Crack the PyTorch interview.**
+**PyTorch coding practice: 41 problems where you implement softmax, attention, a GPT-2 block and more from scratch, then grade them in one click.**
 
-Practice implementing operators and architectures from scratch — the exact skills top ML teams test for.
+A fork of [duoan/TorchCode](https://github.com/duoan/TorchCode) with a Chinese mode, a redesigned web UI, and a one-command start for both servers.
 
-*An interactive coding platform, but for tensors. Self-hosted. Jupyter-based. Instant feedback.*
+[![Fork of duoan/TorchCode](https://img.shields.io/badge/fork%20of-duoan%2FTorchCode-ee4c2c)](https://github.com/duoan/TorchCode)
+[![Problems: 41](https://img.shields.io/badge/problems-41-orange)](#-problem-set)
+[![GPU not required](https://img.shields.io/badge/GPU-not%20required-brightgreen)](#what-it-is)
+[![Listens on 127.0.0.1](https://img.shields.io/badge/listens%20on-127.0.0.1-2da44e)](#security)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2da44e)](#license-and-credits)
 
-[![PyTorch](https://img.shields.io/badge/PyTorch-ee4c2c?style=for-the-badge&logo=pytorch&logoColor=white)](https://pytorch.org)
-[![Jupyter](https://img.shields.io/badge/Jupyter-F37626?style=for-the-badge&logo=jupyter&logoColor=white)](https://jupyter.org)
-[![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com)
-[![Python](https://img.shields.io/badge/Python_3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
+**English** · [简体中文](README_zh.md)
 
-[![GitHub stars](https://img.shields.io/github/stars/duoan/TorchCode?style=social)](https://github.com/duoan/TorchCode)
-[![GitHub Container Registry](https://img.shields.io/badge/ghcr.io-TorchCode-blue?style=flat-square&logo=github)](https://ghcr.io/duoan/torchcode)
-[![Hugging Face Spaces](https://img.shields.io/badge/%F0%9F%A4%97%20Spaces-TorchCode-blue?style=flat-square)](https://huggingface.co/spaces/duoan/TorchCode)
-![Problems](https://img.shields.io/badge/problems-41-orange?style=flat-square)
-![GPU](https://img.shields.io/badge/GPU-not%20required-brightgreen?style=flat-square)
-
-[![Star History Chart](https://api.star-history.com/svg?repos=duoan/TorchCode&type=Date)](https://star-history.com/#duoan/TorchCode&Date)
+[What it is](#what-it-is) · [Tour](#tour) · [How to practice](#how-to-practice) · [Changes from the official UI](#changes-from-the-official-ui) · [Quick start](#quick-start) · [Study plan](#-study-plan) · [Problem set](#-problem-set)
 
 </div>
 
----
+<p align="center"><img src="assets/zh/english.png" alt="Practice page in English: the problem statement on the left with difficulty, category and a solved mark; the code editor on the right, with the problem picker, progress, language switch and run buttons at the top" width="100%"></p>
 
-## 🎯 Why TorchCode?
+> [!NOTE]
+> The problems, judge and reference solutions come from the official repository. This fork changes the **standalone web UI** and its backend: Chinese translations, a new design, autosave, debug runs, a solution tab, shared progress, a one-command start, and a lock so only the local UI can call the API. Progress in the screenshots is demo data.
 
-Top companies (Meta, Google DeepMind, OpenAI, etc.) expect ML engineers to implement core operations **from memory on a whiteboard**. Reading papers isn't enough — you need to write `softmax`, `LayerNorm`, `MultiHeadAttention`, and full Transformer blocks code.
+## What it is
 
-TorchCode gives you a **structured practice environment** with:
+ML and LLM interviews often ask you to write `softmax`, `LayerNorm`, multi-head attention or a whole Transformer block from memory. Reading papers and calling library functions doesn't prepare you for that; you need to write each one yourself and have something check it.
 
-| | Feature | |
-|---|---|---|
-| 🧩 | **41 curated problems** | The most frequently asked PyTorch interview topics |
-| ⚖️ | **Automated judge** | Correctness checks, gradient verification, and timing |
-| 🎨 | **Instant feedback** | Colored pass/fail per test case, just like competitive programming |
-| 💡 | **Hints when stuck** | Nudges without full spoilers |
-| 📖 | **Reference solutions** | Study optimal implementations after your attempt |
-| 📊 | **Progress tracking** | What you've solved, best times, and attempt counts |
-| 🔄 | **One-click reset** | Toolbar button to reset any notebook back to its blank template — practice the same problem as many times as you want |
-| [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](#) | **Open in Colab** | Every notebook has an "Open in Colab" badge + toolbar button — run problems in Google Colab with zero setup |
+That is what TorchCode does. Each problem gives you a function signature and a statement. You implement it with basic PyTorch operations, and the judge checks:
 
-No cloud. No signup. No GPU needed. Just `make run` — or try it instantly on Hugging Face.
+- **the output**, against a reference with `torch.allclose`;
+- **the gradients**, through autograd;
+- **shapes and edge cases**, such as different input shapes and numerical stability.
 
----
+The 41 problems cover basic operations, attention, model architecture, training, inference and decoding, and post-training losses (DPO, GRPO, PPO and more). Everything runs on the CPU: no GPU, no network, no sign-up.
 
-## 🚀 Quick Start
+The official project offers JupyterLab notebooks and a web UI. I practice in the web UI, so that is what this fork builds on.
 
-### Option 0 — Try it online (zero install)
+## Tour
 
-**[Launch on Hugging Face Spaces](https://huggingface.co/spaces/duoan/TorchCode)** — opens a full JupyterLab environment in your browser. Nothing to install.
+### Practice page
 
-Or open any problem directly in Google Colab — every notebook has an [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/01_relu.ipynb) badge.
+The problem is on the left and your code on the right (see the screenshot above). Statements, hints and solution notes come in Chinese and English, with formulas rendered by KaTeX.
 
-### Option 0b — Use the judge in Colab (pip)
+- Top bar: problem picker, progress (such as `6/41 Solved`), and the `中 / EN` switch.
+- Four buttons: **Redo** (mark a solved problem unsolved), **Reset** (restore the starter code), **Run Debug** and **Run Tests**.
+- A hint sits at the bottom of each statement: a nudge, not the answer.
 
-In Google Colab, install the judge from PyPI so you can run `check(...)` without cloning the repo:
+### Chinese mode
 
-```bash
-!pip install torch-judge
+<p align="center"><img src="assets/zh/problem.png" alt="The same practice page in Chinese: statement, hint, categories and labels are all translated" width="100%"></p>
+
+Chinese is the default. Every problem's title, statement, hint and solution notes are translated, along with the categories and the interface. The choice is remembered.
+
+### Problems by category
+
+<p align="center"><img src="assets/zh/list.png" alt="Problem list grouped by category, each group showing how many are solved, each problem with a difficulty dot and a green check when solved" width="100%"></p>
+
+Problems follow the six categories and order of the official course. Each category shows how many you have solved; dots show difficulty (green easy, yellow medium, red hard), and solved problems get a check.
+
+### Tests and debug runs
+
+<table>
+<tr>
+<td width="50%"><img src="assets/zh/results.png" alt="Test results: Accepted, all 4 test cases pass, each with its run time and an expandable view of the test source"></td>
+<td width="50%"><img src="assets/zh/debug.png" alt="Debug output: the problem's own debug code runs and prints output shapes and values"></td>
+</tr>
+</table>
+
+- **Run Tests** (`Shift+Enter`) runs the official test cases. Each case shows pass or fail and its time, and you can expand it to read the test. Errors show the message and a trimmed traceback. When every case passes, the problem is marked solved.
+- **Run Debug** runs your code and then the debug cell from the problem's notebook, and shows what it prints. Use it to check shapes and values before you submit.
+
+### Reference solution
+
+<p align="center"><img src="assets/zh/solution.png" alt="Solution tab: solution notes with formulas at the top, the reference implementation with a copy button below" width="100%"></p>
+
+The solution tab shows the official reference implementation with notes, and a copy button. It is worth solving the problem first and then comparing.
+
+## How to practice
+
+1. Pick a problem from the top-left menu. Read the statement and note the function and the input and output shapes.
+2. Write your code in the editor. The judge doesn't block helpers like `torch.softmax`, but the point is to build each one from basic operations.
+3. To look at intermediate values, click **Run Debug** or add your own `print` calls.
+4. Click **Run Tests** (or press `Shift+Enter`) and read the result of each case.
+5. Stuck? Read the hint at the bottom of the statement first, then the solution tab.
+6. To practice a problem again later, click **Redo** to mark it unsolved and **Reset** to clear the code.
+
+Your code is saved 3 seconds after you stop typing, or right away with `Cmd/Ctrl+S`. It is still there after you close the page or restart the computer.
+
+## Changes from the official UI
+
+The official project runs three ways: JupyterLab in Docker, online on Hugging Face Spaces or Colab, and a standalone web UI (Next.js + FastAPI). This fork changes only the web UI; the others are untouched.
+
+| Feature | Official web UI | This fork |
+| :-- | :-- | :-- |
+| Language | English | Chinese, with a switch back to the original English |
+| Problem order | By file name | By the official course's categories and order |
+| Your code | In the browser; lost if you clear browser data or switch browsers | `.py` files in `data/submissions/`, saved 3 seconds after you stop typing |
+| Debugging | None | Run Debug runs the problem's debug cell |
+| Reference solution | None | A solution tab |
+| Progress | In the browser | torch_judge's `data/progress.json`; problems can be marked unsolved |
+| Starting | Two terminals, one per server | `./start_ui.sh` |
+| Who can call the API | Any web page | Only the local TorchCode page |
+
+Smaller changes:
+
+- The imports a problem needs are read from its notebook instead of being hard-coded.
+- A darker theme with system fonts; the page downloads no fonts.
+- Outside the editor, `Tab` switches between the problem and solution tabs.
+
+## How it works
+
+<p align="center"><img src="assets/zh/how-it-works.svg" alt="Diagram: the Next.js page in the browser calls the FastAPI backend on 127.0.0.1:8000; at startup the backend reads templates, solutions and the Chinese translations; runs go through torch_judge; progress and code are read from and written to data/" width="100%"></p>
+
+- **Frontend** (`web/`): a Next.js page with the Monaco editor (the one VS Code uses) and Markdown with KaTeX for statements.
+- **Backend** (`api/`): FastAPI. At startup it parses the notebooks in `templates/` and `solutions/` into statements, starter code, debug code and solutions, and merges the Chinese text from `translations_zh.json`.
+- **Judge** (`torch_judge/`): the official grading package, which runs your code against the tests.
+- **Your data** (`data/`): progress and code, never committed.
+
+## Quick start
+
+You need:
+
+- Python with `torch`, `fastapi` and `uvicorn` (see [`api/requirements.txt`](api/requirements.txt))
+- Node.js and npm
+
+```sh
+git clone https://github.com/jerrymaxxx8/TorchCode.git
+cd TorchCode
+python3 -m pip install -r api/requirements.txt
+./start_ui.sh       # starts both servers and opens http://localhost:3000; Ctrl+C stops them
+./stop_ui.sh        # or stop them from another terminal
 ```
 
-Then in a notebook cell:
+The first run installs the frontend dependencies (about 600 MB) and builds the frontend, which takes a few minutes. Later starts take seconds, and the frontend is rebuilt automatically when its code has changed.
 
-```python
-from torch_judge import check, status, hint, reset_progress
-status()           # list all problems and your progress
-check("relu")      # run tests for the "relu" task
-hint("relu")       # show a hint
+**Choosing a Python environment.** `start_ui.sh` looks for Python in this order: the `TORCHCODE_PYTHON` environment variable, a `local.env` file in the repository root, a `.venv` in the repository, then `python3` on your `PATH`. With conda, create `local.env` like this:
+
+```sh
+TORCHCODE_PYTHON="$HOME/miniforge3/envs/<your-env>/bin/python"
 ```
 
-### Option 1 — Pull the pre-built image (fastest)
+`local.env` is git-ignored, so your local paths are never uploaded.
 
-```bash
-docker run -p 8888:8888 -e PORT=8888 ghcr.io/duoan/torchcode:latest
-```
+> [!TIP]
+> Rather not install anything? The official [Hugging Face Space](https://huggingface.co/spaces/duoan/TorchCode), Colab and Docker options still work; see the [official repository](https://github.com/duoan/TorchCode#-quick-start). Those use English JupyterLab notebooks, not this web UI.
 
-If the registry image is unavailable for your platform, use Option 2 instead. This is the common path on Apple Silicon / `arm64`.
+## Where your data lives
 
-### Option 2 — Build locally
+| Path | Contents |
+| :-- | :-- |
+| `data/progress.json` | Solved problems, attempt counts and best times |
+| `data/submissions/<problem>.py` | The code you wrote for each problem |
+| `local.env` | Your Python path (optional) |
 
-```bash
-make run
-```
+All of these are in `.gitignore` and are never committed. To keep your progress and code on a new computer, copy `data/` over yourself.
 
-`make run` will try the prebuilt image first and automatically fall back to a local build when needed.
+## 📅 Study plan
 
-Open **<http://localhost:8888>** — that's it. Works with both Docker and Podman (auto-detected).
+The official suggested pace: about 12–16 hours over 3–4 weeks, good for interview prep on a deadline.
 
-### Option 3 — Standalone Web UI (Next.js + FastAPI)
+| Week | Focus | Problems | Time |
+|:----:|-------|----------|:----:|
+| **1** | 🧱 Foundations | ReLU → Softmax → CE Loss → Dropout → Embedding → GELU → Linear → LayerNorm → BatchNorm → RMSNorm → SwiGLU MLP → Conv2d | 2–3 hrs |
+| **2** | 🧠 Attention Deep Dive | SDPA → MHA → Cross-Attn → Causal → GQA → KV Cache → Sliding Window → RoPE → Linear Attn → Flash Attn | 3–4 hrs |
+| **3** | 🏗️ Architecture + Training | GPT-2 Block → LoRA → MoE → ViT Patch → Adam → Cosine LR → Grad Clip → Grad Accumulation → Kaiming Init | 3–4 hrs |
+| **4** | 🎯 Inference + Advanced | Top-k/p Sampling → Beam Search → Speculative Decoding → BPE → INT8 Quant → DPO Loss → GRPO Loss → PPO Loss → OPD Loss + speed run | 3–4 hrs |
 
-For a modern, standalone coding experience with an integrated IDE and dual-pane layout:
+## 📋 Problem set
 
-1. **Start Backend (FastAPI):**
-   ```bash
-   pip install -r api/requirements.txt
-   python -m uvicorn api.main:app --port 8000 --reload
-   ```
-2. **Start Frontend (Next.js):**
-   ```bash
-   cd web
-   npm install
-   npm run dev
-   ```
-3. Open **<http://localhost:3000>** in your browser.
-
-![TorchCode UI Preview](assets/ui_preview.png)
-
----
-
-## 📋 Problem Set
+41 problems in six categories, in the same order as the web UI. Each link opens the problem notebook.
 
 > **Frequency**: 🔥 = very likely in interviews, ⭐ = commonly asked, 💡 = emerging / differentiator
 
@@ -134,22 +179,21 @@ The bread and butter of ML coding interviews. You'll be asked to write these wit
 
 | # | Problem | What You'll Implement | Difficulty | Freq | Key Concepts |
 |:---:|---------|----------------------|:----------:|:----:|--------------|
-| 1 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/01_relu.ipynb" target="_blank">ReLU</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/01_relu.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `relu(x)` | ![Easy](https://img.shields.io/badge/Easy-4CAF50?style=flat-square) | 🔥 | Activation functions, element-wise ops |
-| 2 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/02_softmax.ipynb" target="_blank">Softmax</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/02_softmax.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `my_softmax(x, dim)` | ![Easy](https://img.shields.io/badge/Easy-4CAF50?style=flat-square) | 🔥 | Numerical stability, exp/log tricks |
-| 16 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/16_cross_entropy.ipynb" target="_blank">Cross-Entropy Loss</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/16_cross_entropy.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `cross_entropy_loss(logits, targets)` | ![Easy](https://img.shields.io/badge/Easy-4CAF50?style=flat-square) | 🔥 | Log-softmax, logsumexp trick |
-| 17 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/17_dropout.ipynb" target="_blank">Dropout</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/17_dropout.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `MyDropout` (nn.Module) | ![Easy](https://img.shields.io/badge/Easy-4CAF50?style=flat-square) | 🔥 | Train/eval mode, inverted scaling |
-| 18 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/18_embedding.ipynb" target="_blank">Embedding</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/18_embedding.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `MyEmbedding` (nn.Module) | ![Easy](https://img.shields.io/badge/Easy-4CAF50?style=flat-square) | 🔥 | Lookup table, `weight[indices]` |
-| 19 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/19_gelu.ipynb" target="_blank">GELU</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/19_gelu.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `my_gelu(x)` | ![Easy](https://img.shields.io/badge/Easy-4CAF50?style=flat-square) | ⭐ | Gaussian error linear unit, `torch.erf` |
-| 20 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/20_weight_init.ipynb" target="_blank">Kaiming Init</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/20_weight_init.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `kaiming_init(weight)` | ![Easy](https://img.shields.io/badge/Easy-4CAF50?style=flat-square) | ⭐ | `std = sqrt(2/fan_in)`, variance scaling |
-| 21 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/21_gradient_clipping.ipynb" target="_blank">Gradient Clipping</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/21_gradient_clipping.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `clip_grad_norm(params, max_norm)` | ![Easy](https://img.shields.io/badge/Easy-4CAF50?style=flat-square) | ⭐ | Norm-based clipping, direction preservation |
-| 31 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/31_gradient_accumulation.ipynb" target="_blank">Gradient Accumulation</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/31_gradient_accumulation.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `accumulated_step(model, opt, ...)` | ![Easy](https://img.shields.io/badge/Easy-4CAF50?style=flat-square) | 💡 | Micro-batching, loss scaling |
-| 40 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/40_linear_regression.ipynb" target="_blank">Linear Regression</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/40_linear_regression.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `LinearRegression` (3 methods) | ![Medium](https://img.shields.io/badge/Medium-FF9800?style=flat-square) | 🔥 | Normal equation, GD from scratch, nn.Linear |
-| 3 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/03_linear.ipynb" target="_blank">Linear Layer</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/03_linear.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `SimpleLinear` (nn.Module) | ![Medium](https://img.shields.io/badge/Medium-FF9800?style=flat-square) | 🔥 | `y = xW^T + b`, Kaiming init, `nn.Parameter` |
-| 4 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/04_layernorm.ipynb" target="_blank">LayerNorm</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/04_layernorm.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `my_layer_norm(x, γ, β)` | ![Medium](https://img.shields.io/badge/Medium-FF9800?style=flat-square) | 🔥 | Normalization, running stats, affine transform |
-| 7 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/07_batchnorm.ipynb" target="_blank">BatchNorm</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/07_batchnorm.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `my_batch_norm(x, γ, β)` | ![Medium](https://img.shields.io/badge/Medium-FF9800?style=flat-square) | ⭐ | Batch vs layer statistics, train/eval behavior |
-| 8 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/08_rmsnorm.ipynb" target="_blank">RMSNorm</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/08_rmsnorm.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `rms_norm(x, weight)` | ![Medium](https://img.shields.io/badge/Medium-FF9800?style=flat-square) | ⭐ | LLaMA-style norm, simpler than LayerNorm |
-| 15 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/15_mlp.ipynb" target="_blank">SwiGLU MLP</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/15_mlp.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `SwiGLUMLP` (nn.Module) | ![Medium](https://img.shields.io/badge/Medium-FF9800?style=flat-square) | ⭐ | Gated FFN, `SiLU(gate) * up`, LLaMA/Mistral-style |
-| 22 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/22_conv2d.ipynb" target="_blank">Conv2d</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/22_conv2d.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `my_conv2d(x, weight, ...)` | ![Medium](https://img.shields.io/badge/Medium-FF9800?style=flat-square) | 🔥 | Convolution, unfold, stride/padding |
+| 1 | <a href="templates/01_relu.ipynb" target="_blank">ReLU</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/01_relu.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `relu(x)` | ![Easy](https://img.shields.io/badge/Easy-4CAF50?style=flat-square) | 🔥 | Activation functions, element-wise ops |
+| 2 | <a href="templates/02_softmax.ipynb" target="_blank">Softmax</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/02_softmax.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `my_softmax(x, dim)` | ![Easy](https://img.shields.io/badge/Easy-4CAF50?style=flat-square) | 🔥 | Numerical stability, exp/log tricks |
+| 16 | <a href="templates/16_cross_entropy.ipynb" target="_blank">Cross-Entropy Loss</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/16_cross_entropy.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `cross_entropy_loss(logits, targets)` | ![Easy](https://img.shields.io/badge/Easy-4CAF50?style=flat-square) | 🔥 | Log-softmax, logsumexp trick |
+| 17 | <a href="templates/17_dropout.ipynb" target="_blank">Dropout</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/17_dropout.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `MyDropout` (nn.Module) | ![Easy](https://img.shields.io/badge/Easy-4CAF50?style=flat-square) | 🔥 | Train/eval mode, inverted scaling |
+| 18 | <a href="templates/18_embedding.ipynb" target="_blank">Embedding</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/18_embedding.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `MyEmbedding` (nn.Module) | ![Easy](https://img.shields.io/badge/Easy-4CAF50?style=flat-square) | 🔥 | Lookup table, `weight[indices]` |
+| 19 | <a href="templates/19_gelu.ipynb" target="_blank">GELU</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/19_gelu.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `my_gelu(x)` | ![Easy](https://img.shields.io/badge/Easy-4CAF50?style=flat-square) | ⭐ | Gaussian error linear unit, `torch.erf` |
+| 20 | <a href="templates/20_weight_init.ipynb" target="_blank">Kaiming Init</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/20_weight_init.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `kaiming_init(weight)` | ![Easy](https://img.shields.io/badge/Easy-4CAF50?style=flat-square) | ⭐ | `std = sqrt(2/fan_in)`, variance scaling |
+| 21 | <a href="templates/21_gradient_clipping.ipynb" target="_blank">Gradient Clipping</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/21_gradient_clipping.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `clip_grad_norm(params, max_norm)` | ![Easy](https://img.shields.io/badge/Easy-4CAF50?style=flat-square) | ⭐ | Norm-based clipping, direction preservation |
+| 31 | <a href="templates/31_gradient_accumulation.ipynb" target="_blank">Gradient Accumulation</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/31_gradient_accumulation.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `accumulated_step(model, opt, ...)` | ![Easy](https://img.shields.io/badge/Easy-4CAF50?style=flat-square) | 💡 | Micro-batching, loss scaling |
+| 3 | <a href="templates/03_linear.ipynb" target="_blank">Linear Layer</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/03_linear.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `SimpleLinear` (nn.Module) | ![Medium](https://img.shields.io/badge/Medium-FF9800?style=flat-square) | 🔥 | `y = xW^T + b`, Kaiming init, `nn.Parameter` |
+| 4 | <a href="templates/04_layernorm.ipynb" target="_blank">LayerNorm</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/04_layernorm.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `my_layer_norm(x, γ, β)` | ![Medium](https://img.shields.io/badge/Medium-FF9800?style=flat-square) | 🔥 | Normalization, running stats, affine transform |
+| 7 | <a href="templates/07_batchnorm.ipynb" target="_blank">BatchNorm</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/07_batchnorm.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `my_batch_norm(x, γ, β)` | ![Medium](https://img.shields.io/badge/Medium-FF9800?style=flat-square) | ⭐ | Batch vs layer statistics, train/eval behavior |
+| 8 | <a href="templates/08_rmsnorm.ipynb" target="_blank">RMSNorm</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/08_rmsnorm.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `rms_norm(x, weight)` | ![Medium](https://img.shields.io/badge/Medium-FF9800?style=flat-square) | ⭐ | LLaMA-style norm, simpler than LayerNorm |
+| 15 | <a href="templates/15_mlp.ipynb" target="_blank">SwiGLU MLP</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/15_mlp.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `SwiGLUMLP` (nn.Module) | ![Medium](https://img.shields.io/badge/Medium-FF9800?style=flat-square) | ⭐ | Gated FFN, `SiLU(gate) * up`, LLaMA/Mistral-style |
+| 22 | <a href="templates/22_conv2d.ipynb" target="_blank">Conv2d</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/22_conv2d.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `my_conv2d(x, weight, ...)` | ![Medium](https://img.shields.io/badge/Medium-FF9800?style=flat-square) | 🔥 | Convolution, unfold, stride/padding |
 
 ### 🧠 Attention Mechanisms — The heart of modern ML interviews
 
@@ -157,312 +201,73 @@ If you're interviewing for any role touching LLMs or Transformers, expect at lea
 
 | # | Problem | What You'll Implement | Difficulty | Freq | Key Concepts |
 |:---:|---------|----------------------|:----------:|:----:|--------------|
-| 23 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/23_cross_attention.ipynb" target="_blank">Cross-Attention</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/23_cross_attention.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `MultiHeadCrossAttention` (nn.Module) | ![Medium](https://img.shields.io/badge/Medium-FF9800?style=flat-square) | ⭐ | Encoder-decoder, Q from decoder, K/V from encoder |
-| 5 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/05_attention.ipynb" target="_blank">Scaled Dot-Product Attention</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/05_attention.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `scaled_dot_product_attention(Q, K, V)` | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | 🔥 | `softmax(QK^T/√d_k)V`, the foundation of everything |
-| 6 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/06_multihead_attention.ipynb" target="_blank">Multi-Head Attention</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/06_multihead_attention.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `MultiHeadAttention` (nn.Module) | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | 🔥 | Parallel heads, split/concat, projection matrices |
-| 9 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/09_causal_attention.ipynb" target="_blank">Causal Self-Attention</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/09_causal_attention.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `causal_attention(Q, K, V)` | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | 🔥 | Autoregressive masking with `-inf`, GPT-style |
-| 10 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/10_gqa.ipynb" target="_blank">Grouped Query Attention</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/10_gqa.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `GroupQueryAttention` (nn.Module) | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | ⭐ | GQA (LLaMA 2), KV sharing across heads |
-| 11 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/11_sliding_window.ipynb" target="_blank">Sliding Window Attention</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/11_sliding_window.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `sliding_window_attention(Q, K, V, w)` | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | ⭐ | Mistral-style local attention, O(n·w) complexity |
-| 12 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/12_linear_attention.ipynb" target="_blank">Linear Attention</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/12_linear_attention.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `linear_attention(Q, K, V)` | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | 💡 | Kernel trick, `φ(Q)(φ(K)^TV)`, O(n·d²) |
-| 14 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/14_kv_cache.ipynb" target="_blank">KV Cache Attention</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/14_kv_cache.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `KVCacheAttention` (nn.Module) | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | 🔥 | Incremental decoding, cache K/V, prefill vs decode |
-| 24 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/24_rope.ipynb" target="_blank">RoPE</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/24_rope.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `apply_rope(q, k)` | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | 🔥 | Rotary position embedding, relative position via rotation |
-| 25 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/25_flash_attention.ipynb" target="_blank">Flash Attention</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/25_flash_attention.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `flash_attention(Q, K, V, block_size)` | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | 💡 | Tiled attention, online softmax, memory-efficient |
+| 23 | <a href="templates/23_cross_attention.ipynb" target="_blank">Cross-Attention</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/23_cross_attention.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `MultiHeadCrossAttention` (nn.Module) | ![Medium](https://img.shields.io/badge/Medium-FF9800?style=flat-square) | ⭐ | Encoder-decoder, Q from decoder, K/V from encoder |
+| 5 | <a href="templates/05_attention.ipynb" target="_blank">Scaled Dot-Product Attention</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/05_attention.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `scaled_dot_product_attention(Q, K, V)` | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | 🔥 | `softmax(QK^T/√d_k)V`, the foundation of everything |
+| 6 | <a href="templates/06_multihead_attention.ipynb" target="_blank">Multi-Head Attention</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/06_multihead_attention.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `MultiHeadAttention` (nn.Module) | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | 🔥 | Parallel heads, split/concat, projection matrices |
+| 9 | <a href="templates/09_causal_attention.ipynb" target="_blank">Causal Self-Attention</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/09_causal_attention.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `causal_attention(Q, K, V)` | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | 🔥 | Autoregressive masking with `-inf`, GPT-style |
+| 10 | <a href="templates/10_gqa.ipynb" target="_blank">Grouped Query Attention</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/10_gqa.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `GroupQueryAttention` (nn.Module) | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | ⭐ | GQA (LLaMA 2), KV sharing across heads |
+| 11 | <a href="templates/11_sliding_window.ipynb" target="_blank">Sliding Window Attention</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/11_sliding_window.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `sliding_window_attention(Q, K, V, w)` | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | ⭐ | Mistral-style local attention, O(n·w) complexity |
+| 12 | <a href="templates/12_linear_attention.ipynb" target="_blank">Linear Attention</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/12_linear_attention.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `linear_attention(Q, K, V)` | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | 💡 | Kernel trick, `φ(Q)(φ(K)^TV)`, O(n·d²) |
+| 14 | <a href="templates/14_kv_cache.ipynb" target="_blank">KV Cache Attention</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/14_kv_cache.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `KVCacheAttention` (nn.Module) | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | 🔥 | Incremental decoding, cache K/V, prefill vs decode |
+| 24 | <a href="templates/24_rope.ipynb" target="_blank">RoPE</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/24_rope.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `apply_rope(q, k)` | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | 🔥 | Rotary position embedding, relative position via rotation |
+| 25 | <a href="templates/25_flash_attention.ipynb" target="_blank">Flash Attention</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/25_flash_attention.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `flash_attention(Q, K, V, block_size)` | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | 💡 | Tiled attention, online softmax, memory-efficient |
 
 ### 🏗️ Architecture & Adaptation — Put it all together
 
 | # | Problem | What You'll Implement | Difficulty | Freq | Key Concepts |
 |:---:|---------|----------------------|:----------:|:----:|--------------|
-| 26 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/26_lora.ipynb" target="_blank">LoRA</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/26_lora.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `LoRALinear` (nn.Module) | ![Medium](https://img.shields.io/badge/Medium-FF9800?style=flat-square) | ⭐ | Low-rank adaptation, frozen base + `BA` update |
-| 27 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/27_vit_patch.ipynb" target="_blank">ViT Patch Embedding</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/27_vit_patch.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `PatchEmbedding` (nn.Module) | ![Medium](https://img.shields.io/badge/Medium-FF9800?style=flat-square) | 💡 | Image → patches → linear projection |
-| 13 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/13_gpt2_block.ipynb" target="_blank">GPT-2 Block</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/13_gpt2_block.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `GPT2Block` (nn.Module) | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | ⭐ | Pre-norm, causal MHA + MLP (4x, GELU), residual connections |
-| 28 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/28_moe.ipynb" target="_blank">Mixture of Experts</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/28_moe.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `MixtureOfExperts` (nn.Module) | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | ⭐ | Mixtral-style, top-k routing, expert MLPs |
+| 26 | <a href="templates/26_lora.ipynb" target="_blank">LoRA</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/26_lora.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `LoRALinear` (nn.Module) | ![Medium](https://img.shields.io/badge/Medium-FF9800?style=flat-square) | ⭐ | Low-rank adaptation, frozen base + `BA` update |
+| 27 | <a href="templates/27_vit_patch.ipynb" target="_blank">ViT Patch Embedding</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/27_vit_patch.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `PatchEmbedding` (nn.Module) | ![Medium](https://img.shields.io/badge/Medium-FF9800?style=flat-square) | 💡 | Image → patches → linear projection |
+| 13 | <a href="templates/13_gpt2_block.ipynb" target="_blank">GPT-2 Block</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/13_gpt2_block.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `GPT2Block` (nn.Module) | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | ⭐ | Pre-norm, causal MHA + MLP (4x, GELU), residual connections |
+| 28 | <a href="templates/28_moe.ipynb" target="_blank">Mixture of Experts</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/28_moe.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `MixtureOfExperts` (nn.Module) | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | ⭐ | Mixtral-style, top-k routing, expert MLPs |
 
 ### ⚙️ Training & Optimization
 
 | # | Problem | What You'll Implement | Difficulty | Freq | Key Concepts |
 |:---:|---------|----------------------|:----------:|:----:|--------------|
-| 29 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/29_adam.ipynb" target="_blank">Adam Optimizer</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/29_adam.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `MyAdam` | ![Medium](https://img.shields.io/badge/Medium-FF9800?style=flat-square) | ⭐ | Momentum + RMSProp, bias correction |
-| 30 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/30_cosine_lr.ipynb" target="_blank">Cosine LR Scheduler</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/30_cosine_lr.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `cosine_lr_schedule(step, ...)` | ![Medium](https://img.shields.io/badge/Medium-FF9800?style=flat-square) | ⭐ | Linear warmup + cosine annealing |
+| 40 | <a href="templates/40_linear_regression.ipynb" target="_blank">Linear Regression</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/40_linear_regression.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `LinearRegression` (3 methods) | ![Medium](https://img.shields.io/badge/Medium-FF9800?style=flat-square) | 🔥 | Normal equation, GD from scratch, nn.Linear |
+| 29 | <a href="templates/29_adam.ipynb" target="_blank">Adam Optimizer</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/29_adam.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `MyAdam` | ![Medium](https://img.shields.io/badge/Medium-FF9800?style=flat-square) | ⭐ | Momentum + RMSProp, bias correction |
+| 30 | <a href="templates/30_cosine_lr.ipynb" target="_blank">Cosine LR Scheduler</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/30_cosine_lr.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `cosine_lr_schedule(step, ...)` | ![Medium](https://img.shields.io/badge/Medium-FF9800?style=flat-square) | ⭐ | Linear warmup + cosine annealing |
 
 ### 🎯 Inference & Decoding
 
 | # | Problem | What You'll Implement | Difficulty | Freq | Key Concepts |
 |:---:|---------|----------------------|:----------:|:----:|--------------|
-| 32 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/32_topk_sampling.ipynb" target="_blank">Top-k / Top-p Sampling</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/32_topk_sampling.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `sample_top_k_top_p(logits, ...)` | ![Medium](https://img.shields.io/badge/Medium-FF9800?style=flat-square) | 🔥 | Nucleus sampling, temperature scaling |
-| 33 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/33_beam_search.ipynb" target="_blank">Beam Search</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/33_beam_search.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `beam_search(log_prob_fn, ...)` | ![Medium](https://img.shields.io/badge/Medium-FF9800?style=flat-square) | 🔥 | Hypothesis expansion, pruning, eos handling |
-| 34 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/34_speculative_decoding.ipynb" target="_blank">Speculative Decoding</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/34_speculative_decoding.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `speculative_decode(target, draft, ...)` | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | 💡 | Accept/reject, draft model acceleration |
+| 32 | <a href="templates/32_topk_sampling.ipynb" target="_blank">Top-k / Top-p Sampling</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/32_topk_sampling.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `sample_top_k_top_p(logits, ...)` | ![Medium](https://img.shields.io/badge/Medium-FF9800?style=flat-square) | 🔥 | Nucleus sampling, temperature scaling |
+| 33 | <a href="templates/33_beam_search.ipynb" target="_blank">Beam Search</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/33_beam_search.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `beam_search(log_prob_fn, ...)` | ![Medium](https://img.shields.io/badge/Medium-FF9800?style=flat-square) | 🔥 | Hypothesis expansion, pruning, eos handling |
+| 34 | <a href="templates/34_speculative_decoding.ipynb" target="_blank">Speculative Decoding</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/34_speculative_decoding.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `speculative_decode(target, draft, ...)` | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | 💡 | Accept/reject, draft model acceleration |
 
 ### 🔬 Advanced — Differentiators
 
 | # | Problem | What You'll Implement | Difficulty | Freq | Key Concepts |
 |:---:|---------|----------------------|:----------:|:----:|--------------|
-| 35 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/35_bpe.ipynb" target="_blank">BPE Tokenizer</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/35_bpe.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `SimpleBPE` | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | 💡 | Byte-pair encoding, merge rules, subword splits |
-| 36 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/36_int8_quantization.ipynb" target="_blank">INT8 Quantization</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/36_int8_quantization.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `Int8Linear` (nn.Module) | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | 💡 | Per-channel quantize, scale/zero-point, buffer vs param |
-| 37 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/37_dpo_loss.ipynb" target="_blank">DPO Loss</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/37_dpo_loss.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `dpo_loss(chosen, rejected, ...)` | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | 💡 | Direct preference optimization, alignment training |
-| 38 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/38_grpo_loss.ipynb" target="_blank">GRPO Loss</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/38_grpo_loss.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `grpo_loss(logps, rewards, group_ids, eps)` | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | 💡 | Group relative policy optimization, RLAIF, within-group normalized advantages |
-| 39 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/39_ppo_loss.ipynb" target="_blank">PPO Loss</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/39_ppo_loss.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `ppo_loss(new_logps, old_logps, advantages, clip_ratio)` | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | 💡 | PPO clipped surrogate loss, policy gradient, trust region |
-| 41 | <a href="https://github.com/duoan/TorchCode/blob/master/templates/41_opd_loss.ipynb" target="_blank">OPD Loss</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/41_opd_loss.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `opd_loss(student_logits, teacher_logits, ...)` | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | 💡 | On-policy distillation, reverse KL, multi-teacher alignment |
+| 35 | <a href="templates/35_bpe.ipynb" target="_blank">BPE Tokenizer</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/35_bpe.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `SimpleBPE` | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | 💡 | Byte-pair encoding, merge rules, subword splits |
+| 36 | <a href="templates/36_int8_quantization.ipynb" target="_blank">INT8 Quantization</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/36_int8_quantization.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `Int8Linear` (nn.Module) | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | 💡 | Per-channel quantize, scale/zero-point, buffer vs param |
+| 37 | <a href="templates/37_dpo_loss.ipynb" target="_blank">DPO Loss</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/37_dpo_loss.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `dpo_loss(chosen, rejected, ...)` | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | 💡 | Direct preference optimization, alignment training |
+| 38 | <a href="templates/38_grpo_loss.ipynb" target="_blank">GRPO Loss</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/38_grpo_loss.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `grpo_loss(logps, rewards, group_ids, eps)` | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | 💡 | Group relative policy optimization, RLAIF, within-group normalized advantages |
+| 39 | <a href="templates/39_ppo_loss.ipynb" target="_blank">PPO Loss</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/39_ppo_loss.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `ppo_loss(new_logps, old_logps, advantages, clip_ratio)` | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | 💡 | PPO clipped surrogate loss, policy gradient, trust region |
+| 41 | <a href="templates/41_opd_loss.ipynb" target="_blank">OPD Loss</a> <a href="https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/41_opd_loss.ipynb" target="_blank"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" height="20"></a> | `opd_loss(student_logits, teacher_logits, ...)` | ![Hard](https://img.shields.io/badge/Hard-F44336?style=flat-square) | 💡 | On-policy distillation, reverse KL, multi-teacher alignment |
 
----
 
-## ⚙️ How It Works
+## Syncing official updates
 
-Each problem has **two** notebooks:
+The repository has two remotes: `origin` is this fork and `upstream` is the official repository. When new problems appear upstream:
 
-| File | Purpose |
-|------|---------|
-| `01_relu.ipynb` | ✏️ Blank template — write your code here |
-| `01_relu_solution.ipynb` | 📖 Reference solution — check when stuck |
-
-### Workflow
-
-```text
-1. Open a blank notebook           →  Read the problem description
-2. Implement your solution         →  Use only basic PyTorch ops
-3. Debug freely                    →  print(x.shape), check gradients, etc.
-4. Run the judge cell              →  check("relu")
-5. See instant colored feedback    →  ✅ pass / ❌ fail per test case
-6. Stuck? Get a nudge              →  hint("relu")
-7. Review the reference solution   →  01_relu_solution.ipynb
-8. Click 🔄 Reset in the toolbar  →  Blank slate — practice again!
+```sh
+git fetch upstream
+git merge upstream/master
 ```
 
-### In-Notebook API
+If upstream also changed the web UI (`web/src/app/page.tsx`, `api/main.py`) or the README, the merge may conflict and need fixing by hand. Add Chinese text for new problems to `api/translations_zh.json`; problems without it show the English original.
 
-```python
-from torch_judge import check, hint, status
+## Security
 
-check("relu")               # Judge your implementation
-hint("causal_attention")    # Get a hint without full spoiler
-status()                    # Progress dashboard — solved / attempted / todo
-```
+The web UI's backend runs the code you submit. It listens only on `127.0.0.1` and accepts requests only from `http://localhost:3000` or `http://127.0.0.1:3000`. It also checks the request's Host header, which stops DNS-rebinding pages.
 
----
+The official version lets any web page call the backend, so while TorchCode is running, another page in your browser could make it run code.
 
-## 📅 Suggested Study Plan
+## License and credits
 
-> **Total: ~12–16 hours spread across 3–4 weeks. Perfect for interview prep on a deadline.**
+The problems, judge, reference solutions, study plan and original UI come from [duoan/TorchCode](https://github.com/duoan/TorchCode) by [@duoan](https://github.com/duoan) and [its contributors](https://github.com/duoan/TorchCode/graphs/contributors). The official repository declares the MIT license in `pyproject.toml` and its README; the changes in this fork are offered under MIT as well.
 
-| Week | Focus | Problems | Time |
-|:----:|-------|----------|:----:|
-| **1** | 🧱 Foundations | ReLU → Softmax → CE Loss → Dropout → Embedding → GELU → Linear → LayerNorm → BatchNorm → RMSNorm → SwiGLU MLP → Conv2d | 2–3 hrs |
-| **2** | 🧠 Attention Deep Dive | SDPA → MHA → Cross-Attn → Causal → GQA → KV Cache → Sliding Window → RoPE → Linear Attn → Flash Attn | 3–4 hrs |
-| **3** | 🏗️ Architecture + Training | GPT-2 Block → LoRA → MoE → ViT Patch → Adam → Cosine LR → Grad Clip → Grad Accumulation → Kaiming Init | 3–4 hrs |
-| **4** | 🎯 Inference + Advanced | Top-k/p Sampling → Beam Search → Speculative Decoding → BPE → INT8 Quant → DPO Loss → GRPO Loss → PPO Loss → OPD Loss + speed run | 3–4 hrs |
-
----
-
-## 🏛️ Architecture
-
-```text
-┌──────────────────────────────────────────┐
-│           Docker / Podman Container      │
-│                                          │
-│  JupyterLab (:8888)                      │
-│    ├── templates/  (reset on each run)   │
-│    ├── solutions/  (reference impl)      │
-│    ├── torch_judge/ (auto-grading)       │
-│    ├── torchcode-labext (JLab plugin)    │
-│    │     🔄 Reset — restore template     │
-│    │     🔗 Colab — open in Colab        │
-│    └── PyTorch (CPU), NumPy              │
-│                                          │
-│  Judge checks:                           │
-│    ✓ Output correctness (allclose)       │
-│    ✓ Gradient flow (autograd)            │
-│    ✓ Shape consistency                   │
-│    ✓ Edge cases & numerical stability    │
-└──────────────────────────────────────────┘
-```
-
-Single container. Single port. No database. No frontend framework. No GPU.
-
-## 🛠️ Commands
-
-```bash
-make run    # Build & start (http://localhost:8888)
-make stop   # Stop the container
-make clean  # Stop + remove volumes + reset all progress
-```
-
-## 🧩 Adding Your Own Problems
-
-TorchCode uses auto-discovery — just drop a new file in `torch_judge/tasks/`:
-
-```python
-TASK = {
-    "id": "my_task",
-    "title": "My Custom Problem",
-    "difficulty": "medium",
-    "function_name": "my_function",
-    "hint": "Think about broadcasting...",
-    "tests": [ ... ],
-}
-```
-
-No registration needed. The judge picks it up automatically.
-
----
-
-## 📦 Publishing `torch-judge` to PyPI (maintainers)
-
-The judge is published as a separate package so Colab/users can `pip install torch-judge` without cloning the repo.
-
-### Automatic (GitHub Action)
-
-Pushing to `master` after changing the package version triggers [`.github/workflows/pypi-publish.yml`](.github/workflows/pypi-publish.yml), which builds and uploads to PyPI. No git tag is required.
-
-1. **Bump version** in `torch_judge/_version.py` (e.g. `__version__ = "0.1.1"`).
-2. **Configure PyPI Trusted Publisher** (one-time):
-   - PyPI → Your project **torch-judge** → **Publishing** → **Add a new pending publisher**
-   - Owner: `duoan`, Repository: `TorchCode`, Workflow: `pypi-publish.yml`, Environment: (leave empty)
-   - Run the workflow once (push a version bump to `master` or **Actions → Publish torch-judge to PyPI → Run workflow**); PyPI will then link the publisher.
-3. **Release**: commit the version bump and `git push origin master`.
-
-Alternatively, use an API token: add repository secret `PYPI_API_TOKEN` (value = `pypi-...` from PyPI) and set `TWINE_USERNAME=__token__` and `TWINE_PASSWORD` from that secret in the workflow if you prefer not to use Trusted Publishing.
-
-### Manual
-
-```bash
-pip install build twine
-python -m build
-twine upload dist/*
-```
-
-Version is in `torch_judge/_version.py`; bump it before each release.
-
----
-
-## ❓ FAQ
-
-<details>
-<summary><b>Do I need a GPU?</b></summary>
-<br>
-No. Everything runs on CPU. The problems test correctness and understanding, not throughput.
-</details>
-
-<details>
-<summary><b>Can I keep my solutions between runs?</b></summary>
-<br>
-Blank templates reset on every <code>make run</code> so you practice from scratch. Save your work under a different filename if you want to keep it. You can also click the <b>🔄 Reset</b> button in the notebook toolbar at any time to restore the blank template without restarting.
-</details>
-
-<details>
-<summary><b>Can I use Google Colab instead?</b></summary>
-<br>
-Yes! Every notebook has an <b>Open in Colab</b> badge at the top. Click it to open the problem directly in Google Colab — no Docker or local setup needed. You can also use the <b>Colab</b> toolbar button inside JupyterLab.
-</details>
-
-<details>
-<summary><b>How are solutions graded?</b></summary>
-<br>
-The judge runs your function against multiple test cases using <code>torch.allclose</code> for numerical correctness, verifies gradients flow properly via autograd, and checks edge cases specific to each operation.
-</details>
-
-<details>
-<summary><b>Who is this for?</b></summary>
-<br>
-Anyone preparing for ML/AI engineering interviews at top tech companies, or anyone who wants to deeply understand how PyTorch operations work under the hood.
-</details>
-
----
-
-## 🤝 Contributors
-
-Thanks to everyone who has contributed to TorchCode.
-
-<!-- readme: contributors -start -->
-<table>
-	<tbody>
-		<tr>
-            <td align="center">
-                <a href="https://github.com/duoan">
-                    <img src="https://avatars.githubusercontent.com/u/2378740?v=4" width="100;" alt="duoan"/>
-                    <br />
-                    <sub><b>duoan</b></sub>
-                </a>
-            </td>
-            <td align="center">
-                <a href="https://github.com/Ando233">
-                    <img src="https://avatars.githubusercontent.com/u/74404658?v=4" width="100;" alt="Ando233"/>
-                    <br />
-                    <sub><b>Ando233</b></sub>
-                </a>
-            </td>
-            <td align="center">
-                <a href="https://github.com/abhijitmjj">
-                    <img src="https://avatars.githubusercontent.com/u/22732909?v=4" width="100;" alt="abhijitmjj"/>
-                    <br />
-                    <sub><b>abhijitmjj</b></sub>
-                </a>
-            </td>
-            <td align="center">
-                <a href="https://github.com/laitifranz">
-                    <img src="https://avatars.githubusercontent.com/u/25352428?v=4" width="100;" alt="laitifranz"/>
-                    <br />
-                    <sub><b>laitifranz</b></sub>
-                </a>
-            </td>
-            <td align="center">
-                <a href="https://github.com/hrlics">
-                    <img src="https://avatars.githubusercontent.com/u/90754112?v=4" width="100;" alt="hrlics"/>
-                    <br />
-                    <sub><b>hrlics</b></sub>
-                </a>
-            </td>
-            <td align="center">
-                <a href="https://github.com/HareshKarnan">
-                    <img src="https://avatars.githubusercontent.com/u/5285984?v=4" width="100;" alt="HareshKarnan"/>
-                    <br />
-                    <sub><b>HareshKarnan</b></sub>
-                </a>
-            </td>
-		</tr>
-		<tr>
-            <td align="center">
-                <a href="https://github.com/ThierryHJ">
-                    <img src="https://avatars.githubusercontent.com/u/51846529?v=4" width="100;" alt="ThierryHJ"/>
-                    <br />
-                    <sub><b>ThierryHJ</b></sub>
-                </a>
-            </td>
-            <td align="center">
-                <a href="https://github.com/Zuozhuo">
-                    <img src="https://avatars.githubusercontent.com/u/116483151?v=4" width="100;" alt="Zuozhuo"/>
-                    <br />
-                    <sub><b>Zuozhuo</b></sub>
-                </a>
-            </td>
-            <td align="center">
-                <a href="https://github.com/reidemeister94">
-                    <img src="https://avatars.githubusercontent.com/u/28828348?v=4" width="100;" alt="reidemeister94"/>
-                    <br />
-                    <sub><b>reidemeister94</b></sub>
-                </a>
-            </td>
-		</tr>
-	<tbody>
-</table>
-<!-- readme: contributors -end -->
-
-Auto-generated from the [GitHub contributors graph](https://github.com/duoan/TorchCode/graphs/contributors) with avatars and GitHub usernames.
-
----
-
-<div align="center">
-
-**Built for engineers who want to deeply understand what they build.**
-
-If this helped your interview prep, consider giving it a ⭐
-
----
-
-### ☕ Buy Me a Coffee
-
-<a href="https://buymeacoffee.com/duoan" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/default-orange.png" alt="Buy Me A Coffee" height="41" width="174"></a>
-
-<img src="./bmc_qr.png" alt="BMC QR Code" width="150" height="150">
-
-*Scan to support*
-
-</div>
+If you find this useful, please star the [official repository](https://github.com/duoan/TorchCode) too.
